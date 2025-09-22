@@ -67,3 +67,11 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+# iOS Private Files
+
+# Firebase Configuration (PRIVATE)
+GoogleService-Info.plist
+
+# Xcode User Data (PRIVATE)
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
