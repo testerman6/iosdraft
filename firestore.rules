@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write access to all collections for development
+    // TODO: Implement proper authentication rules for production
+    
+    // Maintenance collections
+    match /maintenanceRequests/{document} {
+      allow read, write: if true;
+    }
+    
+    match /maintenancePhotos/{document} {
+      allow read, write: if true;
+    }
+    
+    match /maintenanceComments/{document} {
+      allow read, write: if true;
+    }
+    
+    // Incident collections
+    match /incidentReports/{document} {
+      allow read, write: if true;
+    }
+    
+    match /incidentPhotos/{document} {
+      allow read, write: if true;
+    }
+    
+    match /incidentComments/{document} {
+      allow read, write: if true;
+    }
+    
+    // Care quality collections
+    match /carePlans/{document} {
+      allow read, write: if true;
+    }
+    
+    // Family engagement collections
+    match /familyMessages/{document} {
+      allow read, write: if true;
+    }
+    
+    match /messageAttachments/{document} {
+      allow read, write: if true;
+    }
+    
+    // Staff collections
+    match /staff/{document} {
+      allow read, write: if true;
+    }
+    
+    // Equipment collections
+    match /equipment/{document} {
+      allow read, write: if true;
+    }
+    
+    // Analytics collections
+    match /kpis/{document} {
+      allow read, write: if true;
+    }
+    
+    match /reports/{document} {
+      allow read, write: if true;
+    }
+    
+    match /residents/{document} {
+      allow read, write: if true;
+    }
+    
+    // Users collection
+    match /users/{document} {
+      allow read, write: if true;
+    }
+    
+    // User notifications collection
+    match /users/{userId}/notifications/{notificationId} {
+      allow read, write: if true;
+    }
+    
+    // Test collection
+    match /test/{document} {
+      allow read, write: if true;
+    }
+    
+    // Catch-all rule for any other collections
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

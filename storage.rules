@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Craft rules based on data in your Firestore database
+// allow write: if firestore.get(
+//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow read/write access to all files for development
+    // TODO: Implement proper authentication rules for production
+    
+    // Maintenance photos
+    match /maintenance/{requestId}/{photoId}.jpg {
+      allow read, write: if true;
+    }
+    
+    // Incident photos
+    match /incidents/{incidentId}/{photoId}.jpg {
+      allow read, write: if true;
+    }
+    
+    // Message attachments
+    match /attachments/{messageId}/{attachmentId} {
+      allow read, write: if true;
+    }
+    
+    // Catch-all rule for any other files
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}
