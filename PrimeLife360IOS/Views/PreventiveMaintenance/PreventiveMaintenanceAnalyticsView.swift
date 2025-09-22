@@ -247,7 +247,7 @@ struct EquipmentCategoryChart: View {
                             GeometryReader { geometry in
                                 RoundedRectangle(cornerRadius: 4)
                                     .fill(data.category.color)
-                                    .frame(width: geometry.size.width * CGFloat(data.count) / CGFloat(categoryData.first?.count ?? 1))
+                                    .frame(width: max(0, min(geometry.size.width, geometry.size.width * CGFloat(data.count) / CGFloat(max(categoryData.first?.count ?? 1, 1)))))
                             }
                             .frame(height: 20)
                             

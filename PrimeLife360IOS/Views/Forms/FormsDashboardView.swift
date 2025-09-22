@@ -452,7 +452,7 @@ struct EmptyFormsView: View {
 }
 
 // MARK: - Scale Button Style
-// ScaleButtonStyle is now defined in MainContainerView.swift
+// ScaleButtonStyle is now defined in Extensions/ButtonStyles.swift
 
 #Preview {
     FormsDashboardView()

@@ -18,16 +18,20 @@ struct NewMaintenanceRequestView: View {
     @State private var description = ""
     @State private var location = ""
     @State private var roomNumber = ""
+    @State private var selectedCareHome: CareHome? = nil
     @State private var selectedCategory: MaintenanceCategory = .other
     @State private var selectedPriority: MaintenancePriority = .medium
     @State private var selectedPhotos: [PhotosPickerItem] = []
     @State private var capturedImages: [UIImage] = []
     @State private var showingCamera = false
     @State private var showingImagePicker = false
+    @State private var showingCareHomePicker = false
     @State private var isSubmitting = false
+    @State private var showErrorAlert = false
+    @State private var errorAlertMessage = ""
     
     private var isFormValid: Bool {
-        !title.isEmpty && !description.isEmpty && !location.isEmpty
+        !title.isEmpty && selectedCareHome != nil && !description.isEmpty && !location.isEmpty
     }
     
     var body: some View {
@@ -83,10 +87,22 @@ struct NewMaintenanceRequestView: View {
                     .foregroundColor(.primary)
                 }
                 
-                // Removed problematic keyboard accessory view to prevent AutoLayout constraint conflicts
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
             }
             .onTapGesture {
                 hideKeyboard()
+            }
+            .alert("Error", isPresented: $showErrorAlert) {
+                Button("OK") { }
+            } message: {
+                Text(errorAlertMessage)
             }
             .sheet(isPresented: $showingCamera) {
                 CameraView { image in
@@ -507,6 +523,7 @@ struct NewMaintenanceRequestView: View {
             description: description,
             location: location,
             roomNumber: roomNumber.isEmpty ? nil : roomNumber,
+            careHome: selectedCareHome?.name ?? "Default Care Home",
             category: selectedCategory,
             priority: selectedPriority,
             reportedBy: "Current User" // TODO: Get from user session
@@ -541,7 +558,9 @@ struct NewMaintenanceRequestView: View {
                 if let errorMessage = dataManager.errorMessage {
                     // Show error to user but don't dismiss
                     print("⚠️ Save error: \(errorMessage)")
-                    // You could show an alert here if needed
+                    // Show user-friendly error message
+                    showErrorAlert = true
+                    errorAlertMessage = "Failed to save maintenance request. Please try again."
                 } else {
                     // Send notification only if save was successful
                     if request.priority == .urgent || request.priority == .emergency {
@@ -552,10 +571,11 @@ struct NewMaintenanceRequestView: View {
                     
                     dismiss()
                 }
+                
+                // Reset submitting state after completion
+                isSubmitting = false
             }
         }
-        
-        isSubmitting = false
     }
 }
 

@@ -28,109 +28,48 @@ struct AddEquipmentView: View {
     
     var body: some View {
         NavigationView {
-            Form {
-                // Basic Information Section
-                Section("Basic Information") {
-                    TextField("Equipment ID", text: $equipmentId)
-                        .textInputAutocapitalization(.characters)
-                    
-                    TextField("Equipment Name", text: $name)
-                    
-                    Picker("Category", selection: $selectedCategory) {
-                        ForEach(PreventiveEquipmentCategory.allCases, id: \.self) { category in
-                            HStack {
-                                Image(systemName: category.icon)
-                                    .foregroundColor(category.color)
-                                Text(category.rawValue)
-                            }
-                            .tag(category)
-                        }
-                    }
-                    .pickerStyle(MenuPickerStyle())
-                }
-                
-                // Manufacturer Information Section
-                Section("Manufacturer Information") {
-                    TextField("Manufacturer", text: $manufacturer)
-                    TextField("Model", text: $model)
-                    TextField("Serial Number", text: $serialNumber)
-                }
-                
-                // Location Information Section
-                Section("Location Information") {
-                    TextField("Location", text: $location)
-                    TextField("Room (Optional)", text: $room)
-                    TextField("Floor (Optional)", text: $floor)
-                }
-                
-                // QR Code Section
-                Section("QR Code") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Image(systemName: "qrcode")
-                                .foregroundColor(.blue)
-                            Text("QR Code will be auto-generated for this equipment")
-                                .font(.subheadline)
-                        }
+            ScrollView {
+                VStack(spacing: 30) {
+                    // Header
+                    VStack(spacing: 8) {
+                        Text("ADD NEW EQUIPMENT")
+                            .font(.largeTitle)
+                            .fontWeight(.bold)
+                            .foregroundColor(.white)
                         
-                        if !scannedBarcode.isEmpty {
-                            HStack {
-                                Text("Custom ID:")
-                                TextField("Custom ID", text: $scannedBarcode)
-                                    .textInputAutocapitalization(.characters)
-                                
-                                Button("Scan") {
-                                    showingBarcodeScanner = true
-                                }
-                                .buttonStyle(.bordered)
-                            }
-                        } else {
-                            Button("Add Custom ID (Optional)") {
-                                scannedBarcode = ""
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
-                
-                // Purchase Information Section
-                Section("Purchase Information") {
-                    DatePicker("Purchase Date", selection: $purchaseDate, displayedComponents: .date)
-                    
-                    Toggle("Has Warranty", isOn: $showingWarrantyDate)
-                    
-                    if showingWarrantyDate {
-                        DatePicker("Warranty Expiry", selection: Binding(
-                            get: { warrantyExpiry ?? Date() },
-                            set: { warrantyExpiry = $0 }
-                        ), displayedComponents: .date)
-                    }
-                }
-                
-                // Service Information Section
-                Section("Service Information") {
-                    HStack {
-                        Text("Service Interval")
-                        Spacer()
-                        Stepper("\(serviceInterval) days", value: $serviceInterval, in: 1...3650, step: 1)
-                    }
-                    
-                    Text("Recommended intervals: Daily (1), Weekly (7), Monthly (30), Quarterly (90), Annually (365)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                
-                // Quick Setup Section
-                Section("Quick Setup") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Common Equipment Types")
-                            .font(.subheadline)
+                        Text("Register equipment for maintenance tracking")
+                            .font(.title3)
                             .fontWeight(.medium)
+                            .foregroundColor(.white.opacity(0.9))
+                    }
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        LinearGradient(
+                            colors: [Color.blue, Color.blue.opacity(0.8)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    
+                    // Quick Setup Section
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("QUICK SETUP")
+                            .font(.headline)
+                            .fontWeight(.bold)
+                            .foregroundColor(.primary)
+                            .padding(.horizontal, 20)
+                        
+                        Text("Choose a common equipment type to get started quickly:")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 20)
                         
                         LazyVGrid(columns: [
                             GridItem(.flexible()),
                             GridItem(.flexible())
-                        ], spacing: 8) {
+                        ], spacing: 16) {
                             QuickSetupButton(
                                 title: "Emergency Light",
                                 category: .emergencyLighting,
@@ -179,37 +118,187 @@ struct AddEquipmentView: View {
                                 )
                             }
                         }
+                        .padding(.horizontal, 20)
                     }
+                    
+                    // Equipment Details Form
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text("EQUIPMENT DETAILS")
+                            .font(.headline)
+                            .fontWeight(.bold)
+                            .foregroundColor(.primary)
+                            .padding(.horizontal, 20)
+                        
+                        VStack(spacing: 20) {
+                            // Equipment Name
+                            SimpleFormField(
+                                title: "Equipment Name",
+                                placeholder: "e.g., Emergency Light Unit",
+                                text: $name
+                            )
+                            
+                            // Equipment ID
+                            SimpleFormField(
+                                title: "Equipment ID",
+                                placeholder: "e.g., EL001",
+                                text: $equipmentId
+                            )
+                            
+                            // Category
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Equipment Type")
+                                    .font(.headline)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.primary)
+                                
+                                Picker("Category", selection: $selectedCategory) {
+                                    ForEach(PreventiveEquipmentCategory.allCases, id: \.self) { category in
+                                        HStack {
+                                            Image(systemName: category.icon)
+                                                .foregroundColor(category.color)
+                                            Text(category.rawValue)
+                                        }
+                                        .tag(category)
+                                    }
+                                }
+                                .pickerStyle(MenuPickerStyle())
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(Color(.systemGray6))
+                                )
+                            }
+                            
+                            // Location
+                            SimpleFormField(
+                                title: "Location",
+                                placeholder: "e.g., Ground Floor Corridor",
+                                text: $location
+                            )
+                            
+                            // Manufacturer
+                            SimpleFormField(
+                                title: "Manufacturer",
+                                placeholder: "e.g., ABC Lighting",
+                                text: $manufacturer
+                            )
+                            
+                            // Model
+                            SimpleFormField(
+                                title: "Model",
+                                placeholder: "e.g., EL-2000",
+                                text: $model
+                            )
+                            
+                            // Serial Number
+                            SimpleFormField(
+                                title: "Serial Number",
+                                placeholder: "e.g., SN123456789",
+                                text: $serialNumber
+                            )
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    
+                    // Service Information
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("SERVICE SCHEDULE")
+                            .font(.headline)
+                            .fontWeight(.bold)
+                            .foregroundColor(.primary)
+                            .padding(.horizontal, 20)
+                        
+                        VStack(spacing: 16) {
+                            // Service Interval
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("How often should this be serviced?")
+                                    .font(.headline)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.primary)
+                                
+                                HStack {
+                                    Text("Every")
+                                        .font(.body)
+                                        .foregroundColor(.secondary)
+                                    
+                                    Stepper("\(serviceInterval) days", value: $serviceInterval, in: 1...3650, step: 1)
+                                        .labelsHidden()
+                                }
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(Color(.systemGray6))
+                                )
+                                
+                                Text("Common intervals: Daily (1), Weekly (7), Monthly (30), Quarterly (90), Annually (365)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            // Purchase Date
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("When was this purchased?")
+                                    .font(.headline)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.primary)
+                                
+                                DatePicker("Purchase Date", selection: $purchaseDate, displayedComponents: .date)
+                                    .datePickerStyle(CompactDatePickerStyle())
+                                    .padding()
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .fill(Color(.systemGray6))
+                                    )
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    
+                    // Save Button
+                    VStack(spacing: 16) {
+                        Button(action: {
+                            saveEquipment()
+                        }) {
+                            HStack {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.title2)
+                                Text("SAVE EQUIPMENT")
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 60)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(isFormValid ? Color.green : Color.gray)
+                            )
+                        }
+                        .disabled(!isFormValid)
+                        .padding(.horizontal, 20)
+                        
+                        Button(action: {
+                            dismiss()
+                        }) {
+                            Text("CANCEL")
+                                .font(.headline)
+                                .fontWeight(.bold)
+                                .foregroundColor(.blue)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 50)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(.blue, lineWidth: 2)
+                                )
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    
+                    Spacer(minLength: 20)
                 }
             }
-            .navigationTitle("Add Equipment")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
-                        saveEquipment()
-                    }
-                    .disabled(!isFormValid)
-                }
-                
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        hideKeyboard()
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundColor(Color("PrimaryGreen"))
-                }
-            }
-            .onTapGesture {
-                hideKeyboard()
-            }
+            .navigationBarHidden(true)
             .sheet(isPresented: $showingBarcodeScanner) {
                 BarcodeScannerView(scannedCode: $scannedBarcode, isPresented: $showingBarcodeScanner)
             }
@@ -293,6 +382,30 @@ struct AddEquipmentView: View {
     }
 }
 
+// MARK: - Simple Form Field
+struct SimpleFormField: View {
+    let title: String
+    let placeholder: String
+    @Binding var text: String
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.headline)
+                .fontWeight(.semibold)
+                .foregroundColor(.primary)
+            
+            TextField(placeholder, text: $text)
+                .textFieldStyle(PlainTextFieldStyle())
+                .padding()
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color(.systemGray6))
+                )
+        }
+    }
+}
+
 // MARK: - Quick Setup Button
 struct QuickSetupButton: View {
     let title: String
@@ -302,21 +415,30 @@ struct QuickSetupButton: View {
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 4) {
+            VStack(spacing: 12) {
                 Image(systemName: category.icon)
-                    .font(.title3)
+                    .font(.title2)
                     .foregroundColor(category.color)
                 
                 Text(title)
-                    .font(.caption)
-                    .fontWeight(.medium)
+                    .font(.headline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
                     .multilineTextAlignment(.center)
+                
+                Text("Every \(interval) days")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding()
             .background(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 16)
                     .fill(category.color.opacity(0.1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(category.color.opacity(0.3), lineWidth: 2)
+                    )
             )
         }
         .buttonStyle(PlainButtonStyle())
@@ -428,11 +550,19 @@ struct QRCodeSuccessView: View {
                     VStack(spacing: 12) {
                         Button(action: {
                             if let qrImage = qrCodeImage {
+                                print("Attempting to share QR code for: \(equipment.name)")
                                 let activityVC = QRCodeService.shared.shareQRCode(qrImage, equipmentName: equipment.name)
                                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                                   let window = windowScene.windows.first {
-                                    window.rootViewController?.present(activityVC, animated: true)
+                                   let window = windowScene.windows.first,
+                                   let rootVC = window.rootViewController {
+                                    rootVC.present(activityVC, animated: true) {
+                                        print("Share activity presented successfully")
+                                    }
+                                } else {
+                                    print("Error: Could not find window or root view controller")
                                 }
+                            } else {
+                                print("Error: QR code image is nil")
                             }
                         }) {
                             HStack {
@@ -449,12 +579,19 @@ struct QRCodeSuccessView: View {
                         
                         Button(action: {
                             if let qrImage = qrCodeImage {
+                                print("Attempting to print QR code for: \(equipment.name)")
                                 let printController = QRCodeService.shared.printQRCode(qrImage, equipmentName: equipment.name)
                                 printController.present(animated: true) { (controller, completed, error) in
                                     if let error = error {
                                         print("Print failed: \(error.localizedDescription)")
+                                    } else if completed {
+                                        print("Print completed successfully")
+                                    } else {
+                                        print("Print was cancelled")
                                     }
                                 }
+                            } else {
+                                print("Error: QR code image is nil for printing")
                             }
                         }) {
                             HStack {

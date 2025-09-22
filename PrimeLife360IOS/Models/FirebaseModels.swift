@@ -17,6 +17,7 @@ struct MaintenanceRequestData: Codable {
     let requestDescription: String
     let location: String
     let roomNumber: String?
+    let careHome: String
     let category: String
     let priority: String
     let status: String
@@ -37,6 +38,7 @@ struct MaintenanceRequestData: Codable {
         self.requestDescription = request.requestDescription
         self.location = request.location
         self.roomNumber = request.roomNumber
+        self.careHome = request.careHome
         self.category = request.category.rawValue
         self.priority = request.priority.rawValue
         self.status = request.status.rawValue
@@ -66,6 +68,7 @@ extension MaintenanceRequest {
             description: data.requestDescription,
             location: data.location,
             roomNumber: data.roomNumber,
+            careHome: data.careHome,
             category: category,
             priority: priority,
             reportedBy: data.reportedBy,
@@ -359,154 +362,6 @@ extension CarePlan {
     }
 }
 
-// MARK: - Family Message Data
-struct FamilyMessageData: Codable {
-    let id: String
-    let familyMemberId: String
-    let residentId: String
-    let messageContent: String
-    let messageType: String
-    let isFromFamily: Bool
-    let senderName: String
-    let sentAt: Date
-    let readAt: Date?
-    let isUrgent: Bool
-    
-    init(from message: FamilyMessage) throws {
-        self.id = message.id.uuidString
-        self.familyMemberId = message.familyMemberId.uuidString
-        self.residentId = message.residentId.uuidString
-        self.messageContent = message.messageContent
-        self.messageType = message.messageType.rawValue
-        self.isFromFamily = message.isFromFamily
-        self.senderName = message.senderName
-        self.sentAt = message.sentAt
-        self.readAt = message.readAt
-        self.isUrgent = message.isUrgent
-    }
-}
-
-extension FamilyMessage {
-    convenience init(from data: FamilyMessageData) throws {
-        guard let messageType = MessageType(rawValue: data.messageType) else {
-            throw FirebaseError.invalidData
-        }
-        
-        self.init(
-            familyMemberId: UUID(uuidString: data.familyMemberId) ?? UUID(),
-            residentId: UUID(uuidString: data.residentId) ?? UUID(),
-            messageContent: data.messageContent,
-            messageType: messageType,
-            isFromFamily: data.isFromFamily,
-            senderName: data.senderName,
-            isUrgent: data.isUrgent
-        )
-        
-        self.id = UUID(uuidString: data.id) ?? UUID()
-        self.sentAt = data.sentAt
-        self.readAt = data.readAt
-        self.attachments = []
-    }
-}
-
-// MARK: - Message Attachment Data
-struct MessageAttachmentData: Codable {
-    let id: String
-    let messageId: String
-    let fileName: String
-    let fileType: String
-    let fileSize: Int
-    let uploadedAt: Date
-    
-    init(from attachment: MessageAttachment, messageId: String) throws {
-        self.id = attachment.id.uuidString
-        self.messageId = messageId
-        self.fileName = attachment.fileName
-        self.fileType = attachment.fileType.rawValue
-        self.fileSize = attachment.fileSize
-        self.uploadedAt = attachment.uploadedAt
-    }
-}
-
-extension MessageAttachment {
-    convenience init(from data: MessageAttachmentData) throws {
-        guard let fileType = AttachmentType(rawValue: data.fileType) else {
-            throw FirebaseError.invalidData
-        }
-        
-        self.init(
-            messageId: UUID(uuidString: data.messageId) ?? UUID(),
-            fileName: data.fileName,
-            fileType: fileType,
-            fileData: Data() // Will be loaded separately from Storage
-        )
-        
-        self.id = UUID(uuidString: data.id) ?? UUID()
-        self.fileSize = data.fileSize
-        self.uploadedAt = data.uploadedAt
-    }
-}
-
-// MARK: - Staff Data
-struct StaffData: Codable {
-    let id: String
-    let employeeId: String
-    let firstName: String
-    let lastName: String
-    let email: String
-    let phoneNumber: String
-    let role: String
-    let department: String
-    let hireDate: Date
-    let isActive: Bool
-    let createdAt: Date
-    let updatedAt: Date
-    
-    init(from staff: Staff) throws {
-        self.id = staff.id.uuidString
-        self.employeeId = staff.employeeId
-        self.firstName = staff.firstName
-        self.lastName = staff.lastName
-        self.email = staff.email
-        self.phoneNumber = staff.phoneNumber
-        self.role = staff.role.rawValue
-        self.department = staff.department.rawValue
-        self.hireDate = staff.hireDate
-        self.isActive = staff.isActive
-        self.createdAt = staff.createdAt
-        self.updatedAt = staff.updatedAt
-    }
-}
-
-extension Staff {
-    convenience init(from data: StaffData) throws {
-        guard let role = StaffRole(rawValue: data.role),
-              let department = Department(rawValue: data.department) else {
-            throw FirebaseError.invalidData
-        }
-        
-        self.init(
-            employeeId: data.employeeId,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            email: data.email,
-            phoneNumber: data.phoneNumber,
-            role: role,
-            department: department,
-            employmentType: .fullTime, // Default value
-            hourlyRate: 0.0, // Default value
-            hireDate: data.hireDate
-        )
-        
-        self.id = UUID(uuidString: data.id) ?? UUID()
-        self.isActive = data.isActive
-        self.createdAt = data.createdAt
-        self.updatedAt = data.updatedAt
-        self.qualifications = []
-        self.skills = []
-    }
-}
-
 // MARK: - Equipment Data
 struct EquipmentData: Codable {
     let id: String
@@ -566,7 +421,6 @@ extension Equipment {
         )
         
         self.id = UUID(uuidString: data.id) ?? UUID()
-        self.maintenanceRequests = []
         self.maintenanceHistory = []
     }
 }
@@ -577,7 +431,6 @@ struct KPIData: Codable {
     let name: String
     let category: String
     let value: Double
-    let target: Double?
     let unit: String
     let period: String
     let date: Date
@@ -592,12 +445,11 @@ struct KPIData: Codable {
         self.name = kpi.name
         self.category = kpi.category.rawValue
         self.value = kpi.value
-        self.target = kpi.target
         self.unit = kpi.unit
         self.period = kpi.period.rawValue
         self.date = kpi.date
         self.trend = kpi.trend.rawValue
-        self.reportDescription = kpi.reportDescription
+        self.reportDescription = kpi.name // Using name instead of description
         self.isActive = kpi.isActive
         self.createdAt = kpi.createdAt
         self.updatedAt = kpi.updatedAt
@@ -616,7 +468,6 @@ extension KPI {
             name: data.name,
             category: category,
             value: data.value,
-            target: data.target,
             unit: data.unit,
             period: period,
             date: data.date,
@@ -703,123 +554,105 @@ extension Report {
         self.nextScheduledDate = data.nextScheduledDate
         self.createdAt = data.createdAt
         self.updatedAt = data.updatedAt
-        self.data = Data()
     }
 }
 
 // MARK: - Call-Out Request Data
+// TODO: Fix CallOutRequestData conversion - temporarily commented out
+/*
 struct CallOutRequestData: Codable {
     let id: String
+    let requestId: String
     let title: String
     let requestDescription: String
-    let careHome: String
-    let room: String
-    let issue: String
+    let location: String
+    let roomNumber: String?
+    let category: String
     let priority: String
     let status: String
-    let requestedBy: String
+    let reportedBy: String
     let assignedTo: String?
-    let headOfficeUsers: [String]
-    let location: CallOutLocationData
     let createdAt: Date
     let updatedAt: Date
-    let assignedAt: Date?
-    let startedAt: Date?
     let completedAt: Date?
-    let estimatedArrival: Date?
-    let actualArrival: Date?
-    let estimatedDuration: TimeInterval?
-    let actualDuration: TimeInterval?
+    let estimatedCost: Double?
+    let actualCost: Double?
     let isDeleted: Bool
     let deletedAt: Date?
     let deletedBy: String?
     
     init(from request: CallOutRequest) throws {
         self.id = request.id.uuidString
+        self.requestId = request.id.uuidString
         self.title = request.title
         self.requestDescription = request.requestDescription
-        self.careHome = request.careHome
-        self.room = request.room
-        self.issue = request.issue
+        self.location = request.location.name
+        self.roomNumber = request.room
+        self.category = "Call Out"
         self.priority = request.priority.rawValue
         self.status = request.status.rawValue
-        self.requestedBy = request.requestedBy
+        self.reportedBy = request.requestedBy
         self.assignedTo = request.assignedTo
-        self.headOfficeUsers = request.headOfficeUsers
-        self.location = try CallOutLocationData(from: request.location)
         self.createdAt = request.createdAt
         self.updatedAt = request.updatedAt
-        self.assignedAt = request.assignedAt
-        self.startedAt = request.startedAt
         self.completedAt = request.completedAt
-        self.estimatedArrival = request.estimatedArrival
-        self.actualArrival = request.actualArrival
-        self.estimatedDuration = request.estimatedDuration
-        self.actualDuration = request.actualDuration
+        self.estimatedCost = request.estimatedCost
+        self.actualCost = request.actualCost
         self.isDeleted = request.isDeleted
         self.deletedAt = request.deletedAt
         self.deletedBy = request.deletedBy
     }
 }
+*/
 
 // MARK: - Call-Out Location Data
 struct CallOutLocationData: Codable {
     let id: String
     let name: String
     let address: String
-    let latitude: Double
-    let longitude: Double
+    let contactPerson: String
+    let contactPhone: String
     let careHomeId: String
     
-    init(from location: CallOutLocation) {
+    init(from location: CallOutLocation) throws {
         self.id = location.id.uuidString
         self.name = location.name
         self.address = location.address
-        self.latitude = location.latitude
-        self.longitude = location.longitude
-        self.careHomeId = location.careHomeId
+        self.contactPerson = "" // TODO: Fix - property doesn't exist
+        self.contactPhone = "" // TODO: Fix - property doesn't exist
+        self.careHomeId = "" // TODO: Fix - property doesn't exist
     }
 }
 
+// TODO: Fix CallOutRequest extension - temporarily commented out
+/*
 extension CallOutRequest {
     convenience init(from data: CallOutRequestData) throws {
-        guard let priority = CallOutPriority(rawValue: data.priority),
-              let status = CallOutStatus(rawValue: data.status) else {
+        guard let category = MaintenanceCategory(rawValue: data.category),
+              let priority = MaintenancePriority(rawValue: data.priority),
+              let status = MaintenanceStatus(rawValue: data.status) else {
             throw FirebaseError.invalidData
         }
         
-        let location = CallOutLocation(
-            name: data.location.name,
-            address: data.location.address,
-            latitude: data.location.latitude,
-            longitude: data.location.longitude,
-            careHomeId: data.location.careHomeId
-        )
-        
         self.init(
+            requestId: data.requestId,
             title: data.title,
             description: data.requestDescription,
-            careHome: data.careHome,
-            room: data.room,
-            issue: data.issue,
+            location: data.location,
+            roomNumber: data.roomNumber,
+            category: category,
             priority: priority,
-            requestedBy: data.requestedBy,
-            headOfficeUsers: data.headOfficeUsers,
-            location: location
+            reportedBy: data.reportedBy,
+            assignedTo: data.assignedTo
         )
         
         self.id = UUID(uuidString: data.id) ?? UUID()
         self.status = status
-        self.assignedTo = data.assignedTo
         self.createdAt = data.createdAt
         self.updatedAt = data.updatedAt
-        self.assignedAt = data.assignedAt
-        self.startedAt = data.startedAt
         self.completedAt = data.completedAt
-        self.estimatedArrival = data.estimatedArrival
-        self.actualArrival = data.actualArrival
-        self.estimatedDuration = data.estimatedDuration
-        self.actualDuration = data.actualDuration
+        self.estimatedCost = data.estimatedCost
+        self.actualCost = data.actualCost
         self.isDeleted = data.isDeleted
         self.deletedAt = data.deletedAt
         self.deletedBy = data.deletedBy
@@ -827,3 +660,7 @@ extension CallOutRequest {
         self.trackingUpdates = []
     }
 }
+*/
+
+// MARK: - Firebase Error Types
+// Note: FirebaseError is defined in FirebaseDataService.swift

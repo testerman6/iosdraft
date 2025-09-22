@@ -15,22 +15,33 @@ class QRCodeService: ObservableObject {
         let data = string.data(using: String.Encoding.ascii)
         
         guard let filter = CIFilter(name: "CIQRCodeGenerator") else {
+            print("Error: Could not create QR code filter")
             return nil
         }
         
         filter.setValue(data, forKey: "inputMessage")
-        let transform = CGAffineTransform(scaleX: 10, y: 10)
+        filter.setValue("M", forKey: "inputCorrectionLevel") // Medium error correction
         
-        guard let output = filter.outputImage?.transformed(by: transform) else {
+        guard let output = filter.outputImage else {
+            print("Error: Could not generate QR code output")
             return nil
         }
+        
+        // Scale the image to the desired size
+        let scaleX = size.width / output.extent.size.width
+        let scaleY = size.height / output.extent.size.height
+        let transform = CGAffineTransform(scaleX: scaleX, y: scaleY)
+        let scaledOutput = output.transformed(by: transform)
         
         let context = CIContext()
-        guard let cgImage = context.createCGImage(output, from: output.extent) else {
+        guard let cgImage = context.createCGImage(scaledOutput, from: scaledOutput.extent) else {
+            print("Error: Could not create CGImage from QR code")
             return nil
         }
         
-        return UIImage(cgImage: cgImage)
+        let image = UIImage(cgImage: cgImage)
+        print("Successfully generated QR code with size: \(image.size)")
+        return image
     }
     
     // MARK: - Equipment QR Code Generation
@@ -77,6 +88,13 @@ class QRCodeService: ObservableObject {
     
     // MARK: - Share QR Code
     func shareQRCode(_ image: UIImage, equipmentName: String) -> UIActivityViewController {
+        // Ensure the image is valid
+        guard image.cgImage != nil else {
+            print("Error: Invalid QR code image for sharing")
+            // Return a fallback activity controller
+            return UIActivityViewController(activityItems: ["QR Code for \(equipmentName) - Image unavailable"], applicationActivities: nil)
+        }
+        
         let activityViewController = UIActivityViewController(
             activityItems: [image, "QR Code for \(equipmentName)"],
             applicationActivities: nil
@@ -195,7 +213,13 @@ class QRCodePrintRenderer: UIPrintPageRenderer {
     }
     
     override func drawPage(at pageIndex: Int, in printableRect: CGRect) {
-        let context = UIGraphicsGetCurrentContext()!
+        guard let context = UIGraphicsGetCurrentContext() else {
+            print("Failed to get graphics context")
+            return
+        }
+        
+        // Save the graphics state
+        context.saveGState()
         
         // Draw white background
         context.setFillColor(UIColor.white.cgColor)
@@ -255,6 +279,9 @@ class QRCodePrintRenderer: UIPrintPageRenderer {
             height: dateSize.height
         )
         dateText.draw(in: dateRect, withAttributes: dateAttributes)
+        
+        // Restore the graphics state
+        context.restoreGState()
     }
 }
 

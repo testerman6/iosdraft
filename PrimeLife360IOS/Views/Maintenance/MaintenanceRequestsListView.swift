@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Combine
 
 struct MaintenanceRequestsListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -17,6 +18,7 @@ struct MaintenanceRequestsListView: View {
     @State private var selectedCategory: MaintenanceCategory? = nil
     @State private var sortOrder: SortOrder = .newest
     @State private var selectedTab: RequestTab = .active
+    @State private var refreshID = UUID()
     
     enum SortOrder: String, CaseIterable {
         case newest = "Newest First"
@@ -33,6 +35,12 @@ struct MaintenanceRequestsListView: View {
     private var filteredAndSortedRequests: [MaintenanceRequest] {
         var filtered = maintenanceRequests
         
+        // Force refresh when refreshID changes
+        _ = refreshID
+        
+        print("🔍 MaintenanceRequestsListView: Total requests: \(maintenanceRequests.count)")
+        print("🔍 MaintenanceRequestsListView: Completed requests: \(maintenanceRequests.filter { $0.status == .completed }.count)")
+        
         // Tab filter - separate active and completed requests
         switch selectedTab {
         case .active:
@@ -40,6 +48,8 @@ struct MaintenanceRequestsListView: View {
         case .completed:
             filtered = filtered.filter { $0.status == .completed }
         }
+        
+        print("🔍 MaintenanceRequestsListView: Filtered for \(selectedTab.rawValue): \(filtered.count) requests")
         
         // Search filter
         if !searchText.isEmpty {
@@ -78,6 +88,18 @@ struct MaintenanceRequestsListView: View {
         }
         
         return filtered
+    }
+    
+    private func formatDuration(from startDate: Date, to endDate: Date) -> String {
+        let duration = endDate.timeIntervalSince(startDate)
+        let hours = Int(duration) / 3600
+        let minutes = Int(duration) % 3600 / 60
+        
+        if hours > 0 {
+            return "\(hours)h \(minutes)m"
+        } else {
+            return "\(minutes)m"
+        }
     }
     
     var body: some View {
@@ -228,7 +250,7 @@ struct MaintenanceRequestsListView: View {
                     List {
                         ForEach(filteredAndSortedRequests) { request in
                             NavigationLink(destination: MaintenanceRequestDetailView(request: request)) {
-                                MaintenanceRequestRowView(request: request)
+                                MaintenanceRequestRowView(request: request, selectedTab: selectedTab, formatDuration: formatDuration)
                             }
                             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         }
@@ -238,6 +260,16 @@ struct MaintenanceRequestsListView: View {
             }
             .navigationTitle("Maintenance Requests")
             .navigationBarTitleDisplayMode(.large)
+            .onReceive(NotificationCenter.default.publisher(for: .maintenanceRequestUpdated)) { notification in
+                // Refresh the view when maintenance requests are updated
+                print("📢 MaintenanceRequestsListView received maintenanceRequestUpdated notification")
+                print("📊 Current completed requests count: \(maintenanceRequests.filter { $0.status == .completed }.count)")
+                
+                // Force a refresh by updating the refreshID
+                DispatchQueue.main.async {
+                    refreshID = UUID()
+                }
+            }
         }
     }
 }
@@ -247,6 +279,8 @@ struct MaintenanceRequestsListView: View {
 
 struct MaintenanceRequestRowView: View {
     let request: MaintenanceRequest
+    let selectedTab: MaintenanceRequestsListView.RequestTab
+    let formatDuration: (Date, Date) -> String
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -311,9 +345,26 @@ struct MaintenanceRequestRowView: View {
                 
                 Spacer()
                 
-                Text(request.createdAt, style: .relative)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                if selectedTab == .completed, let completedAt = request.completedAt {
+                    Text("Completed \(completedAt, style: .relative)")
+                        .font(.caption)
+                        .foregroundColor(.green)
+                } else {
+                    Text(request.createdAt, style: .relative)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            
+            if selectedTab == .completed, let completedAt = request.completedAt {
+                HStack {
+                    Image(systemName: "clock.fill")
+                        .foregroundColor(.green)
+                    Text("Duration: \(formatDuration(request.createdAt, completedAt))")
+                        .font(.caption)
+                        .foregroundColor(.green)
+                    Spacer()
+                }
             }
             
             if !request.photos.isEmpty {

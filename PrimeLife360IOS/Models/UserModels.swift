@@ -301,6 +301,99 @@ struct AccessibilitySettings: Codable {
     }
 }
 
+// MARK: - Notification Priority
+enum NotificationPriority: String, CaseIterable, Codable {
+    case low = "Low"
+    case normal = "Normal"
+    case high = "High"
+    case urgent = "Urgent"
+    
+    var icon: String {
+        switch self {
+        case .low:
+            return "arrow.down.circle"
+        case .normal:
+            return "circle"
+        case .high:
+            return "arrow.up.circle"
+        case .urgent:
+            return "exclamationmark.triangle.fill"
+        }
+    }
+    
+    var color: String {
+        switch self {
+        case .low:
+            return "gray"
+        case .normal:
+            return "blue"
+        case .high:
+            return "orange"
+        case .urgent:
+            return "red"
+        }
+    }
+}
+
+// MARK: - App Notification Type
+enum AppNotificationType: String, CaseIterable, Codable {
+    case maintenance = "Maintenance"
+    case incident = "Incident"
+    case carePlan = "Care Plan"
+    case familyMessage = "Family Message"
+    case system = "System"
+    case reminder = "Reminder"
+    case alert = "Alert"
+    case update = "Update"
+    case account = "Account"
+    
+    var icon: String {
+        switch self {
+        case .maintenance:
+            return "wrench.and.screwdriver"
+        case .incident:
+            return "exclamationmark.triangle"
+        case .carePlan:
+            return "heart.text.square"
+        case .familyMessage:
+            return "message"
+        case .system:
+            return "gear"
+        case .reminder:
+            return "bell"
+        case .alert:
+            return "exclamationmark.circle"
+        case .update:
+            return "arrow.clockwise"
+        case .account:
+            return "person.badge.plus"
+        }
+    }
+    
+    var color: String {
+        switch self {
+        case .maintenance:
+            return "orange"
+        case .incident:
+            return "red"
+        case .carePlan:
+            return "green"
+        case .familyMessage:
+            return "blue"
+        case .system:
+            return "gray"
+        case .reminder:
+            return "purple"
+        case .alert:
+            return "red"
+        case .update:
+            return "teal"
+        case .account:
+            return "blue"
+        }
+    }
+}
+
 // MARK: - App Notification Model
 @Model
 class AppNotification {
@@ -555,65 +648,6 @@ enum MobilityStatus: String, CaseIterable, Codable {
             return "red"
         case .restricted:
             return "yellow"
-        }
-    }
-}
-
-// MARK: - App Notification Type
-enum AppNotificationType: String, CaseIterable, Codable {
-    case maintenance = "Maintenance"
-    case incident = "Incident"
-    case carePlan = "Care Plan"
-    case familyMessage = "Family Message"
-    case system = "System"
-    case reminder = "Reminder"
-    case alert = "Alert"
-    case update = "Update"
-    case account = "Account"
-    
-    var icon: String {
-        switch self {
-        case .maintenance:
-            return "wrench.and.screwdriver"
-        case .incident:
-            return "exclamationmark.triangle"
-        case .carePlan:
-            return "heart.text.square"
-        case .familyMessage:
-            return "message"
-        case .system:
-            return "gear"
-        case .reminder:
-            return "bell"
-        case .alert:
-            return "exclamationmark.circle"
-        case .update:
-            return "arrow.clockwise"
-        case .account:
-            return "person.badge.plus"
-        }
-    }
-    
-    var color: String {
-        switch self {
-        case .maintenance:
-            return "orange"
-        case .incident:
-            return "red"
-        case .carePlan:
-            return "green"
-        case .familyMessage:
-            return "blue"
-        case .system:
-            return "gray"
-        case .reminder:
-            return "purple"
-        case .alert:
-            return "red"
-        case .update:
-            return "teal"
-        case .account:
-            return "blue"
         }
     }
 }

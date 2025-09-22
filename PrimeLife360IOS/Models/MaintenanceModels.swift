@@ -17,6 +17,7 @@ class MaintenanceRequest {
     var requestDescription: String
     var location: String
     var roomNumber: String?
+    var careHome: String
     var category: MaintenanceCategory
     var priority: MaintenancePriority
     var status: MaintenanceStatus
@@ -40,6 +41,7 @@ class MaintenanceRequest {
         description: String,
         location: String,
         roomNumber: String? = nil,
+        careHome: String,
         category: MaintenanceCategory,
         priority: MaintenancePriority,
         reportedBy: String,
@@ -50,6 +52,7 @@ class MaintenanceRequest {
         self.requestDescription = description
         self.location = location
         self.roomNumber = roomNumber
+        self.careHome = careHome
         self.category = category
         self.priority = priority
         self.status = .open

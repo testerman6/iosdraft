@@ -3,6 +3,13 @@ import SwiftData
 
 // MARK: - Care Quality Models
 
+enum TimeframeFilter: String, CaseIterable {
+    case today = "Today"
+    case thisWeek = "This Week"
+    case thisMonth = "This Month"
+    case allTime = "All Time"
+}
+
 @Model
 class CarePlan {
     var id: UUID

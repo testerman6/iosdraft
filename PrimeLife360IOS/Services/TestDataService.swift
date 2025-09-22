@@ -48,40 +48,40 @@ class TestDataService {
                 emergencyPhone: "+44 7700 900124",
                 careLevel: .dementia,
                 mobilityStatus: .wheelchair,
-                dietaryRequirements: "Soft foods, no shellfish",
-                medicationRequirements: ["Donepezil 5mg daily", "Paracetamol as needed"]
+                dietaryRequirements: "Soft diet, thickened liquids",
+                medicationRequirements: ["Donepezil 5mg daily", "Paracetamol 500mg as needed"]
             ),
             
             Resident(
                 firstName: "Edith",
                 lastName: "Brown",
-                dateOfBirth: calendar.date(byAdding: .year, value: -75, to: today) ?? today,
+                dateOfBirth: calendar.date(byAdding: .year, value: -85, to: today) ?? today,
                 roomNumber: "103",
-                admissionDate: calendar.date(byAdding: .month, value: -1, to: today) ?? today,
+                admissionDate: calendar.date(byAdding: .month, value: -8, to: today) ?? today,
                 medicalConditions: ["Heart Disease", "Osteoporosis"],
                 allergies: ["Latex"],
                 emergencyContact: "Michael Brown",
                 emergencyPhone: "+44 7700 900125",
                 careLevel: .high,
-                mobilityStatus: .independent,
-                dietaryRequirements: "Heart-healthy diet",
-                medicationRequirements: ["Atorvastatin 20mg daily", "Calcium supplements"]
+                mobilityStatus: .walkingAid,
+                dietaryRequirements: "Heart healthy diet, calcium rich",
+                medicationRequirements: ["Atorvastatin 20mg daily", "Calcium 600mg daily"]
             ),
             
             Resident(
                 firstName: "Harold",
                 lastName: "Davis",
-                dateOfBirth: calendar.date(byAdding: .year, value: -88, to: today) ?? today,
+                dateOfBirth: calendar.date(byAdding: .year, value: -79, to: today) ?? today,
                 roomNumber: "104",
-                admissionDate: calendar.date(byAdding: .month, value: -8, to: today) ?? today,
-                medicalConditions: ["Parkinson's Disease", "Depression"],
+                admissionDate: calendar.date(byAdding: .month, value: -2, to: today) ?? today,
+                medicalConditions: ["COPD", "Depression"],
                 allergies: ["Aspirin"],
                 emergencyContact: "Linda Davis",
                 emergencyPhone: "+44 7700 900126",
-                careLevel: .high,
-                mobilityStatus: .walkingAid,
-                dietaryRequirements: "High fiber, easy to swallow",
-                medicationRequirements: ["Levodopa 100mg three times daily", "Sertraline 50mg daily"]
+                careLevel: .standard,
+                mobilityStatus: .independent,
+                dietaryRequirements: "High protein, small frequent meals",
+                medicationRequirements: ["Salbutamol inhaler", "Sertraline 50mg daily"]
             ),
             
             Resident(
@@ -90,208 +90,96 @@ class TestDataService {
                 dateOfBirth: calendar.date(byAdding: .year, value: -91, to: today) ?? today,
                 roomNumber: "105",
                 admissionDate: calendar.date(byAdding: .month, value: -12, to: today) ?? today,
-                medicalConditions: ["Alzheimer's Disease", "Hearing Loss"],
+                medicalConditions: ["Alzheimer's", "Parkinson's"],
                 allergies: ["Nuts"],
                 emergencyContact: "Robert Miller",
                 emergencyPhone: "+44 7700 900127",
                 careLevel: .dementia,
-                mobilityStatus: .independent,
-                dietaryRequirements: "Nut-free, finger foods",
-                medicationRequirements: ["Memantine 10mg daily", "Hearing aid maintenance"]
+                mobilityStatus: .wheelchair,
+                dietaryRequirements: "Pureed diet, finger foods",
+                medicationRequirements: ["Memantine 10mg daily", "Levodopa 100mg three times daily"]
             ),
             
             Resident(
                 firstName: "George",
                 lastName: "Wilson",
-                dateOfBirth: calendar.date(byAdding: .year, value: -79, to: today) ?? today,
+                dateOfBirth: calendar.date(byAdding: .year, value: -76, to: today) ?? today,
                 roomNumber: "106",
-                admissionDate: calendar.date(byAdding: .month, value: -2, to: today) ?? today,
-                medicalConditions: ["COPD", "Anxiety"],
-                allergies: ["Dust mites"],
+                admissionDate: calendar.date(byAdding: .month, value: -1, to: today) ?? today,
+                medicalConditions: ["Stroke", "Hypertension"],
+                allergies: ["Iodine"],
                 emergencyContact: "Patricia Wilson",
                 emergencyPhone: "+44 7700 900128",
+                careLevel: .high,
+                mobilityStatus: .walkingAid,
+                dietaryRequirements: "Low sodium, texture modified",
+                medicationRequirements: ["Warfarin 3mg daily", "Amlodipine 5mg daily"]
+            ),
+            
+            Resident(
+                firstName: "Dorothy",
+                lastName: "Taylor",
+                dateOfBirth: calendar.date(byAdding: .year, value: -88, to: today) ?? today,
+                roomNumber: "107",
+                admissionDate: calendar.date(byAdding: .month, value: -4, to: today) ?? today,
+                medicalConditions: ["Dementia", "UTI"],
+                allergies: ["Sulfa"],
+                emergencyContact: "David Taylor",
+                emergencyPhone: "+44 7700 900129",
+                careLevel: .dementia,
+                mobilityStatus: .walkingAid,
+                dietaryRequirements: "Regular diet, increased fluids",
+                medicationRequirements: ["Rivastigmine 4.5mg twice daily", "Trimethoprim 200mg twice daily"]
+            ),
+            
+            Resident(
+                firstName: "Stanley",
+                lastName: "Anderson",
+                dateOfBirth: calendar.date(byAdding: .year, value: -83, to: today) ?? today,
+                roomNumber: "108",
+                admissionDate: calendar.date(byAdding: .month, value: -7, to: today) ?? today,
+                medicalConditions: ["Heart Failure", "Diabetes"],
+                allergies: ["Penicillin"],
+                emergencyContact: "Susan Anderson",
+                emergencyPhone: "+44 7700 900130",
+                careLevel: .high,
+                mobilityStatus: .wheelchair,
+                dietaryRequirements: "Low sodium, diabetic diet",
+                medicationRequirements: ["Furosemide 40mg daily", "Insulin glargine 20 units daily"]
+            ),
+            
+            Resident(
+                firstName: "Gladys",
+                lastName: "Thomas",
+                dateOfBirth: calendar.date(byAdding: .year, value: -86, to: today) ?? today,
+                roomNumber: "109",
+                admissionDate: calendar.date(byAdding: .month, value: -5, to: today) ?? today,
+                medicalConditions: ["Dementia", "Anxiety"],
+                allergies: ["Codeine"],
+                emergencyContact: "Peter Thomas",
+                emergencyPhone: "+44 7700 900131",
+                careLevel: .dementia,
+                mobilityStatus: .independent,
+                dietaryRequirements: "Regular diet, comfort foods",
+                medicationRequirements: ["Galantamine 8mg twice daily", "Lorazepam 0.5mg as needed"]
+            ),
+            
+            Resident(
+                firstName: "Cyril",
+                lastName: "Jackson",
+                dateOfBirth: calendar.date(byAdding: .year, value: -80, to: today) ?? today,
+                roomNumber: "110",
+                admissionDate: calendar.date(byAdding: .month, value: -9, to: today) ?? today,
+                medicalConditions: ["COPD", "Depression"],
+                allergies: ["Aspirin"],
+                emergencyContact: "Margaret Jackson",
+                emergencyPhone: "+44 7700 900132",
                 careLevel: .standard,
                 mobilityStatus: .walkingAid,
                 dietaryRequirements: "High protein, small frequent meals",
                 medicationRequirements: ["Salbutamol inhaler", "Lorazepam 0.5mg as needed"]
             )
         ]
-    }
-    
-    // MARK: - Sample Family Members Data
-    
-    func createSampleFamilyMembers(for residents: [Resident]) -> [FamilyMember] {
-        var familyMembers: [FamilyMember] = []
-        
-        for resident in residents {
-            switch resident.lastName {
-            case "Thompson":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "John",
-                        lastName: "Thompson",
-                        email: "john.thompson@email.com",
-                        phoneNumber: "+44 7700 900123",
-                        relationship: "Son",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    ),
-                    FamilyMember(
-                        firstName: "Mary",
-                        lastName: "Thompson",
-                        email: "mary.thompson@email.com",
-                        phoneNumber: "+44 7700 900129",
-                        relationship: "Daughter",
-                        isPrimaryContact: false,
-                        residentId: resident.id
-                    )
-                ])
-                
-            case "Williams":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "Sarah",
-                        lastName: "Williams",
-                        email: "sarah.williams@email.com",
-                        phoneNumber: "+44 7700 900124",
-                        relationship: "Daughter",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    ),
-                    FamilyMember(
-                        firstName: "David",
-                        lastName: "Williams",
-                        email: "david.williams@email.com",
-                        phoneNumber: "+44 7700 900130",
-                        relationship: "Son",
-                        isPrimaryContact: false,
-                        residentId: resident.id
-                    )
-                ])
-                
-            case "Brown":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "Michael",
-                        lastName: "Brown",
-                        email: "michael.brown@email.com",
-                        phoneNumber: "+44 7700 900125",
-                        relationship: "Son",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    )
-                ])
-                
-            case "Davis":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "Linda",
-                        lastName: "Davis",
-                        email: "linda.davis@email.com",
-                        phoneNumber: "+44 7700 900126",
-                        relationship: "Daughter",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    ),
-                    FamilyMember(
-                        firstName: "James",
-                        lastName: "Davis",
-                        email: "james.davis@email.com",
-                        phoneNumber: "+44 7700 900131",
-                        relationship: "Son",
-                        isPrimaryContact: false,
-                        residentId: resident.id
-                    )
-                ])
-                
-            case "Miller":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "Robert",
-                        lastName: "Miller",
-                        email: "robert.miller@email.com",
-                        phoneNumber: "+44 7700 900127",
-                        relationship: "Son",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    ),
-                    FamilyMember(
-                        firstName: "Jennifer",
-                        lastName: "Miller",
-                        email: "jennifer.miller@email.com",
-                        phoneNumber: "+44 7700 900132",
-                        relationship: "Daughter-in-law",
-                        isPrimaryContact: false,
-                        residentId: resident.id
-                    )
-                ])
-                
-            case "Wilson":
-                familyMembers.append(contentsOf: [
-                    FamilyMember(
-                        firstName: "Patricia",
-                        lastName: "Wilson",
-                        email: "patricia.wilson@email.com",
-                        phoneNumber: "+44 7700 900128",
-                        relationship: "Daughter",
-                        isPrimaryContact: true,
-                        residentId: resident.id
-                    )
-                ])
-                
-            default:
-                break
-            }
-        }
-        
-        return familyMembers
-    }
-    
-    // MARK: - Sample Family Messages Data
-    
-    func createSampleFamilyMessages(for familyMembers: [FamilyMember], residents: [Resident]) -> [FamilyMessage] {
-        var messages: [FamilyMessage] = []
-        let calendar = Calendar.current
-        let today = Date()
-        
-        for familyMember in familyMembers {
-            guard let resident = residents.first(where: { $0.id == familyMember.residentId }) else { continue }
-            
-            // Add some sample messages
-            messages.append(contentsOf: [
-                FamilyMessage(
-                    familyMemberId: familyMember.id,
-                    residentId: resident.id,
-                    messageContent: "Hi, just wanted to check how \(resident.firstName) is doing today. Hope they're having a good day!",
-                    messageType: .general,
-                    isFromFamily: true,
-                    senderName: "\(familyMember.firstName) \(familyMember.lastName)",
-                    isUrgent: false
-                ),
-                
-                FamilyMessage(
-                    familyMemberId: familyMember.id,
-                    residentId: resident.id,
-                    messageContent: "\(resident.firstName) had a wonderful day today! They participated in the morning exercise class and enjoyed their lunch. Their mood has been very positive.",
-                    messageType: .activityUpdate,
-                    isFromFamily: false,
-                    senderName: "Care Team",
-                    isUrgent: false
-                ),
-                
-                FamilyMessage(
-                    familyMemberId: familyMember.id,
-                    residentId: resident.id,
-                    messageContent: "We've scheduled a family meeting for next week to discuss \(resident.firstName)'s care plan. Please let us know your availability.",
-                    messageType: .appointment,
-                    isFromFamily: false,
-                    senderName: "Care Team",
-                    isUrgent: false
-                )
-            ])
-        }
-        
-        return messages
     }
     
     // MARK: - Sample Care Plans Data
@@ -351,12 +239,10 @@ class TestDataService {
     
     // MARK: - Load All Test Data
     
-    func loadAllTestData() -> (residents: [Resident], familyMembers: [FamilyMember], familyMessages: [FamilyMessage], carePlans: [CarePlan]) {
+    func loadAllTestData() -> (residents: [Resident], carePlans: [CarePlan]) {
         let residents = createSampleResidents()
-        let familyMembers = createSampleFamilyMembers(for: residents)
-        let familyMessages = createSampleFamilyMessages(for: familyMembers, residents: residents)
         let carePlans = createSampleCarePlans(for: residents)
         
-        return (residents, familyMembers, familyMessages, carePlans)
+        return (residents, carePlans)
     }
 }

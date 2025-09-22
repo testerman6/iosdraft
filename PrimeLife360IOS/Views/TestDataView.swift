@@ -11,16 +11,12 @@ import SwiftData
 struct TestDataView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var residents: [Resident]
-    @Query private var familyMembers: [FamilyMember]
-    @Query private var familyMessages: [FamilyMessage]
     @Query private var carePlans: [CarePlan]
     
     var body: some View {
         NavigationView {
             List {
                 residentsSection
-                familyMembersSection
-                familyMessagesSection
                 carePlansSection
             }
             .navigationTitle("Test Data")
@@ -64,104 +60,6 @@ struct TestDataView: View {
                 }
     }
     
-    private var familyMembersSection: some View {
-        Section("Family Members (\(familyMembers.count))") {
-            ForEach(familyMembers, id: \.id) { familyMember in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(familyMember.fullName)
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
-                                
-                                Text(familyMember.relationship)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                
-                                if familyMember.isPrimaryContact {
-                                    Text("Primary Contact")
-                                        .font(.caption2)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Color.blue.opacity(0.2))
-                                        .foregroundColor(.blue)
-                                        .cornerRadius(4)
-                                }
-                            }
-                            
-                            Spacer()
-                            
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(familyMember.phoneNumber)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                
-                                Text(familyMember.email)
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                }
-    }
-    
-    private var familyMessagesSection: some View {
-        Section("Family Messages (\(familyMessages.count))") {
-            ForEach(familyMessages.prefix(5), id: \.id) { message in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(message.senderName)
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
-                                
-                                Spacer()
-                                
-                                Text(message.sentAt, style: .relative)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            
-                            Text(message.messageContent)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .lineLimit(2)
-                            
-                            HStack {
-                                Text(message.messageType.rawValue)
-                                    .font(.caption2)
-                                    .padding(.horizontal, 4)
-                                    .padding(.vertical, 1)
-                                    .background(Color.gray.opacity(0.2))
-                                    .cornerRadius(3)
-                                
-                                if message.isUrgent {
-                                    Text("URGENT")
-                                        .font(.caption2)
-                                        .padding(.horizontal, 4)
-                                        .padding(.vertical, 1)
-                                        .background(Color.red.opacity(0.2))
-                                        .foregroundColor(.red)
-                                        .cornerRadius(3)
-                                }
-                                
-                                Spacer()
-                                
-                                Text(message.isFromFamily ? "From Family" : "From Staff")
-                                    .font(.caption2)
-                                    .foregroundColor(message.isFromFamily ? .blue : .green)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                    
-                    if familyMessages.count > 5 {
-                        Text("... and \(familyMessages.count - 5) more messages")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .italic()
-                    }
-                }
-    }
     
     private var carePlansSection: some View {
         Section("Care Plans (\(carePlans.count))") {
@@ -215,5 +113,5 @@ struct TestDataView: View {
 
 #Preview {
     TestDataView()
-        .modelContainer(for: [Resident.self, FamilyMember.self, FamilyMessage.self, CarePlan.self])
+        .modelContainer(for: [Resident.self, CarePlan.self])
 }

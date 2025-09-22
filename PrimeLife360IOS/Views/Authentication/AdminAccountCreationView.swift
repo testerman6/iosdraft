@@ -249,6 +249,18 @@ struct AdminAccountCreationView: View {
                         dismiss()
                     }
                 }
+                
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
             }
             .alert(isSuccess ? "Success" : "Admin Account Creation", isPresented: $showingAlert) {
                 Button("OK") {

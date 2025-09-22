@@ -194,6 +194,18 @@ struct AddTestingRecordView: View {
                     }
                     .disabled(!isFormValid)
                 }
+                
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
             }
         }
     }
@@ -599,6 +611,18 @@ struct AddMaintenanceRecordView: View {
                     }
                     .disabled(!isFormValid)
                 }
+                
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
             }
         }
     }

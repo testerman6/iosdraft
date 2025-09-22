@@ -153,6 +153,19 @@ struct SignInView: View {
             .sheet(isPresented: $showingPasswordReset) {
                 PasswordResetView()
             }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
+            }
             .alert("Sign In", isPresented: $showingAlert) {
                 Button("OK") { }
             } message: {

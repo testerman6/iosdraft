@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Combine
 
 struct MaintenanceDashboardView: View {
     @Environment(\.modelContext) private var modelContext
@@ -16,8 +17,12 @@ struct MaintenanceDashboardView: View {
     @State private var showingNewRequest = false
     @State private var showingCallOutRequest = false
     @State private var selectedFilter: MaintenanceStatus? = nil
+    @State private var refreshID = UUID()
     
     private var filteredRequests: [MaintenanceRequest] {
+        // Force refresh when refreshID changes
+        _ = refreshID
+        
         if let filter = selectedFilter {
             return maintenanceRequests.filter { $0.status == filter }
         }
@@ -25,15 +30,25 @@ struct MaintenanceDashboardView: View {
     }
     
     private var urgentRequests: [MaintenanceRequest] {
-        maintenanceRequests.filter { $0.priority == .urgent || $0.priority == .emergency }
+        _ = refreshID
+        return maintenanceRequests.filter { $0.priority == .urgent || $0.priority == .emergency }
     }
     
     private var openRequests: [MaintenanceRequest] {
-        maintenanceRequests.filter { $0.status == .open }
+        _ = refreshID
+        return maintenanceRequests.filter { $0.status == .open }
     }
     
     private var inProgressRequests: [MaintenanceRequest] {
-        maintenanceRequests.filter { $0.status == .inProgress }
+        _ = refreshID
+        return maintenanceRequests.filter { $0.status == .inProgress }
+    }
+    
+    private var completedRequests: [MaintenanceRequest] {
+        _ = refreshID
+        let completed = maintenanceRequests.filter { $0.status == .completed }
+        print("🔍 MaintenanceDashboardView: Completed requests: \(completed.count)")
+        return completed
     }
     
     private var activeCallOuts: [CallOutRequest] {
@@ -47,7 +62,7 @@ struct MaintenanceDashboardView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                LazyVStack(spacing: 20) {
+                LazyVStack(spacing: 12) {
                     // Quick Stats Cards
                     quickStatsSection
                     
@@ -61,15 +76,20 @@ struct MaintenanceDashboardView: View {
                         activeCallOutsSection
                     }
                     
+                    // Recent Completed Jobs
+                    if !completedRequests.isEmpty {
+                        recentCompletedJobsSection
+                    }
+                    
                     // Filter Buttons
                     filterSection
                     
                     // Recent Requests
                     recentRequestsSection
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 20)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 16)
             }
             .safeAreaInset(edge: .bottom) {
                 // Floating action buttons
@@ -139,6 +159,16 @@ struct MaintenanceDashboardView: View {
             .sheet(isPresented: $showingCallOutRequest) {
                 NewCallOutRequestView()
             }
+            .onReceive(NotificationCenter.default.publisher(for: .maintenanceRequestUpdated)) { notification in
+                // Refresh the view when maintenance requests are updated
+                print("📢 MaintenanceDashboardView received maintenanceRequestUpdated notification")
+                print("📊 Current completed requests count: \(maintenanceRequests.filter { $0.status == .completed }.count)")
+                
+                // Force a refresh by updating the refreshID
+                DispatchQueue.main.async {
+                    refreshID = UUID()
+                }
+            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
     }
@@ -148,7 +178,7 @@ struct MaintenanceDashboardView: View {
         LazyVGrid(columns: [
             GridItem(.flexible()),
             GridItem(.flexible())
-        ], spacing: 16) {
+        ], spacing: 12) {
             StatCard(
                 title: "Open Requests",
                 value: "\(openRequests.count)",
@@ -171,22 +201,22 @@ struct MaintenanceDashboardView: View {
             )
             
             StatCard(
-                title: "Equipment",
-                value: "\(equipment.count)",
-                icon: "wrench.and.screwdriver.fill",
-                color: .purple
+                title: "Completed",
+                value: "\(completedRequests.count)",
+                icon: "checkmark.circle.fill",
+                color: .green
             )
         }
     }
     
     // MARK: - Urgent Requests Section
     private var urgentRequestsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.red)
                 Text("Urgent Requests")
-                    .font(.headline)
+                    .font(.subheadline)
                     .fontWeight(.semibold)
                 Spacer()
             }
@@ -195,9 +225,9 @@ struct MaintenanceDashboardView: View {
                 UrgentRequestCard(request: request)
             }
         }
-        .padding()
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(.red.opacity(0.1))
                 .stroke(.red.opacity(0.3), lineWidth: 1)
         )
@@ -205,12 +235,12 @@ struct MaintenanceDashboardView: View {
     
     // MARK: - Active Call Outs Section
     private var activeCallOutsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "phone.fill")
                     .foregroundColor(.red)
                 Text("Active Call Outs")
-                    .font(.headline)
+                    .font(.subheadline)
                     .fontWeight(.semibold)
                 Spacer()
             }
@@ -219,18 +249,47 @@ struct MaintenanceDashboardView: View {
                 ActiveCallOutCard(callOut: callOut)
             }
         }
-        .padding()
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(.red.opacity(0.1))
                 .stroke(.red.opacity(0.3), lineWidth: 1)
+        )
+    }
+    
+    // MARK: - Recent Completed Jobs Section
+    private var recentCompletedJobsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(.green)
+                Text("Recent Completed Jobs")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                Spacer()
+                NavigationLink("View All") {
+                    MaintenanceRequestsListView()
+                }
+                .font(.caption)
+                .foregroundColor(.accentColor)
+            }
+            
+            ForEach(completedRequests.sorted { $0.completedAt ?? Date.distantPast > $1.completedAt ?? Date.distantPast }.prefix(3)) { request in
+                CompletedJobCard(request: request)
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.green.opacity(0.1))
+                .stroke(.green.opacity(0.3), lineWidth: 1)
         )
     }
     
     // MARK: - Filter Section
     private var filterSection: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 FilterButton(
                     title: "All",
                     isSelected: selectedFilter == nil,
@@ -245,20 +304,24 @@ struct MaintenanceDashboardView: View {
                     )
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 12)
         }
     }
     
     // MARK: - Recent Requests Section
     private var recentRequestsSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Recent Requests")
-                    .font(.title2)
+                    .font(.headline)
                     .fontWeight(.semibold)
                 Spacer()
-                HStack(spacing: 16) {
+                HStack(spacing: 12) {
                     NavigationLink("View All") {
+                        MaintenanceRequestsListView()
+                    }
+                    
+                    NavigationLink("Completed") {
                         MaintenanceRequestsListView()
                     }
                     
@@ -266,7 +329,7 @@ struct MaintenanceDashboardView: View {
                         CallOutRequestsListView()
                     }
                 }
-                .font(.subheadline)
+                .font(.caption)
                 .foregroundColor(.accentColor)
             }
             
@@ -293,29 +356,29 @@ struct StatCard: View {
     let color: Color
     
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             HStack {
                 Image(systemName: icon)
                     .foregroundColor(color)
-                    .font(.title2)
+                    .font(.title3)
                 Spacer()
             }
             
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(value)
-                    .font(.title)
+                    .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.primary)
                 
                 Text(title)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding()
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(.ultraThinMaterial)
                 .stroke(color.opacity(0.3), lineWidth: 1)
         )
@@ -326,19 +389,19 @@ struct UrgentRequestCard: View {
     let request: MaintenanceRequest
     
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(request.title)
-                    .font(.headline)
+                    .font(.subheadline)
                     .fontWeight(.semibold)
                     .lineLimit(1)
                 
                 Text(request.location)
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundColor(.secondary)
                 
                 Text(request.createdAt, style: .relative)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
             }
             
@@ -347,7 +410,7 @@ struct UrgentRequestCard: View {
             VStack {
                 Image(systemName: request.priority.icon)
                     .foregroundColor(request.priority.color)
-                    .font(.title2)
+                    .font(.title3)
                 
                 Text(request.priority.rawValue)
                     .font(.caption2)
@@ -355,9 +418,9 @@ struct UrgentRequestCard: View {
                     .foregroundColor(request.priority.color)
             }
         }
-        .padding()
+        .padding(8)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 8)
                 .fill(.background)
                 .stroke(.red.opacity(0.3), lineWidth: 1)
         )
@@ -368,19 +431,19 @@ struct ActiveCallOutCard: View {
     let callOut: CallOutRequest
     
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(callOut.title)
-                    .font(.headline)
+                    .font(.subheadline)
                     .fontWeight(.semibold)
                     .lineLimit(1)
                 
                 Text("\(callOut.careHome) - Room \(callOut.room)")
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundColor(.secondary)
                 
                 Text(callOut.createdAt, style: .relative)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
             }
             
@@ -389,7 +452,7 @@ struct ActiveCallOutCard: View {
             VStack {
                 Image(systemName: callOut.status.icon)
                     .foregroundColor(callOut.status.color)
-                    .font(.title2)
+                    .font(.title3)
                 
                 Text(callOut.status.rawValue)
                     .font(.caption2)
@@ -397,9 +460,9 @@ struct ActiveCallOutCard: View {
                     .foregroundColor(callOut.status.color)
             }
         }
-        .padding()
+        .padding(8)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 8)
                 .fill(.background)
                 .stroke(.red.opacity(0.3), lineWidth: 1)
         )
@@ -414,12 +477,12 @@ struct FilterButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline)
+                .font(.caption)
                 .fontWeight(.medium)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: 16)
                         .fill(isSelected ? Color.accentColor : .clear)
                         .stroke(Color.accentColor, lineWidth: 1)
                 )
@@ -432,27 +495,27 @@ struct MaintenanceRequestCard: View {
     let request: MaintenanceRequest
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(request.title)
-                        .font(.headline)
+                        .font(.subheadline)
                         .fontWeight(.semibold)
                         .lineLimit(2)
                     
                     Text(request.location)
-                        .font(.subheadline)
+                        .font(.caption)
                         .foregroundColor(.secondary)
                 }
                 
                 Spacer()
                 
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 4) {
                         Image(systemName: request.priority.icon)
                             .foregroundColor(request.priority.color)
                         Text(request.priority.rawValue)
-                            .font(.caption)
+                            .font(.caption2)
                             .fontWeight(.medium)
                             .foregroundColor(request.priority.color)
                     }
@@ -461,7 +524,7 @@ struct MaintenanceRequestCard: View {
                         Image(systemName: request.status.icon)
                             .foregroundColor(request.status.color)
                         Text(request.status.rawValue)
-                            .font(.caption)
+                            .font(.caption2)
                             .fontWeight(.medium)
                             .foregroundColor(request.status.color)
                     }
@@ -472,21 +535,65 @@ struct MaintenanceRequestCard: View {
                 Image(systemName: request.category.icon)
                     .foregroundColor(request.category.color)
                 Text(request.category.rawValue)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
                 
                 Spacer()
                 
                 Text(request.createdAt, style: .relative)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
             }
         }
-        .padding()
+        .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(.ultraThinMaterial)
                 .stroke(.separator, lineWidth: 0.5)
+        )
+    }
+}
+
+struct CompletedJobCard: View {
+    let request: MaintenanceRequest
+    
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(request.title)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                
+                Text(request.location)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                if let completedAt = request.completedAt {
+                    Text("Completed \(completedAt, style: .relative)")
+                        .font(.caption2)
+                        .foregroundColor(.green)
+                }
+            }
+            
+            Spacer()
+            
+            VStack {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(.green)
+                    .font(.title3)
+                
+                Text("Completed")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .foregroundColor(.green)
+            }
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.background)
+                .stroke(.green.opacity(0.3), lineWidth: 1)
         )
     }
 }

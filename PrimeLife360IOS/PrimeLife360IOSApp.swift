@@ -69,27 +69,6 @@ struct PrimeLife360IOSApp: App {
             AuditChecklistItem.self,
             AuditFinding.self,
             AuditEvidence.self,
-            FamilyMember.self,
-            FamilyMessage.self,
-            MessageAttachment.self,
-            FamilyNotification.self,
-            CareActivity.self,
-            CareActivityPhoto.self,
-            VirtualVisit.self,
-            FamilyEvent.self,
-            EventPhoto.self,
-            FamilyFeedback.self,
-            Staff.self,
-            Shift.self,
-            Schedule.self,
-            StaffQualification.self,
-            StaffSkill.self,
-            TrainingRecord.self,
-            StaffPerformance.self,
-            PerformanceGoal.self,
-            StaffCommunication.self,
-            CommunicationAttachment.self,
-            StaffAvailability.self,
             MaintenanceRecord.self,
             ServiceSchedule.self,
             PreventiveMaintenancePhoto.self,
@@ -238,16 +217,6 @@ struct PrimeLife360IOSApp: App {
             // Insert residents
             for resident in testData.residents {
                 context.insert(resident)
-            }
-            
-            // Insert family members
-            for familyMember in testData.familyMembers {
-                context.insert(familyMember)
-            }
-            
-            // Insert family messages
-            for message in testData.familyMessages {
-                context.insert(message)
             }
             
             // Insert care plans

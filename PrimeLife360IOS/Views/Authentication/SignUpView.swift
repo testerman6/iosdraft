@@ -163,6 +163,19 @@ struct SignUpView: View {
                 }
             }
             .navigationBarHidden(true)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        hideKeyboard()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundColor(Color("PrimaryGreen"))
+                }
+            }
+            .onTapGesture {
+                hideKeyboard()
+            }
             .alert("Sign Up", isPresented: $showingAlert) {
                 Button("OK") { }
             } message: {

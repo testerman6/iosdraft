@@ -118,10 +118,6 @@ struct MainContainerView: View {
                 return authService.hasPermission(for: "maintenance")
             case .careQuality:
                 return authService.hasPermission(for: "careQuality")
-            case .familyEngagement:
-                return authService.hasPermission(for: "familyEngagement")
-            case .staffing:
-                return authService.hasPermission(for: "staffing")
             case .preventiveMaintenance:
                 return authService.hasPermission(for: "preventiveMaintenance")
             case .analytics:
@@ -380,13 +376,7 @@ struct TopNavigationBar: View {
 }
 
 // MARK: - Custom Button Style
-struct ScaleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
+// ScaleButtonStyle is now defined in Extensions/ButtonStyles.swift
 
 #Preview {
     MainContainerView()
@@ -405,27 +395,6 @@ struct ScaleButtonStyle: ButtonStyle {
             AuditChecklistItem.self,
             AuditFinding.self,
             AuditEvidence.self,
-            FamilyMember.self,
-            FamilyMessage.self,
-            MessageAttachment.self,
-            FamilyNotification.self,
-            CareActivity.self,
-            CareActivityPhoto.self,
-            VirtualVisit.self,
-            FamilyEvent.self,
-            EventPhoto.self,
-            FamilyFeedback.self,
-            Staff.self,
-            Shift.self,
-            Schedule.self,
-            StaffQualification.self,
-            StaffSkill.self,
-            TrainingRecord.self,
-            StaffPerformance.self,
-            PerformanceGoal.self,
-            StaffCommunication.self,
-            CommunicationAttachment.self,
-            StaffAvailability.self,
             PreventiveEquipment.self,
             ServiceSchedule.self,
             MaintenanceRecord.self,

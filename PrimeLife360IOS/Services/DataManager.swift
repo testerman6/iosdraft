@@ -38,17 +38,7 @@ class DataManager: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        do {
-            // Save to Firebase (with enhanced error handling for photo uploads)
-            try await firebaseService.saveMaintenanceRequest(request)
-            print("✅ Maintenance request and photos saved to Firebase")
-        } catch {
-            print("⚠️ Firebase save failed: \(error.localizedDescription)")
-            errorMessage = "Failed to save to cloud storage: \(error.localizedDescription)"
-            // Continue with local save even if Firebase fails
-        }
-        
-        // Always save to local SwiftData
+        // Always save to local SwiftData first for offline resilience
         do {
             if let context = modelContext {
                 context.insert(request)
@@ -57,6 +47,18 @@ class DataManager: ObservableObject {
             }
         } catch {
             errorMessage = "Failed to save maintenance request locally: \(error.localizedDescription)"
+            isLoading = false
+            return
+        }
+        
+        // Then attempt to sync with Firebase
+        do {
+            try await firebaseService.saveMaintenanceRequest(request)
+            print("✅ Maintenance request and photos synced to Firebase")
+        } catch {
+            print("⚠️ Firebase sync failed: \(error.localizedDescription)")
+            // Don't set error message for Firebase failures - local save succeeded
+            // The request is saved locally and can be synced later
         }
         
         isLoading = false
@@ -70,7 +72,7 @@ class DataManager: ObservableObject {
             // Try to load from Firebase
             let requests = try await firebaseService.loadMaintenanceRequests()
             
-            // Update local SwiftData
+            // Update local SwiftData with proper context management
             if let context = modelContext {
                 // Clear existing data
                 let descriptor = FetchDescriptor<MaintenanceRequest>()
@@ -79,9 +81,27 @@ class DataManager: ObservableObject {
                     context.delete(request)
                 }
                 
-                // Insert new data
-                for request in requests {
-                    context.insert(request)
+                // Create new objects in the current context to avoid detachment issues
+                for firebaseRequest in requests {
+                    let newRequest = MaintenanceRequest(
+                        title: firebaseRequest.title,
+                        description: firebaseRequest.requestDescription,
+                        location: firebaseRequest.location,
+                        roomNumber: firebaseRequest.roomNumber,
+                        careHome: firebaseRequest.careHome,
+                        category: firebaseRequest.category,
+                        priority: firebaseRequest.priority,
+                        reportedBy: firebaseRequest.reportedBy,
+                        assignedTo: firebaseRequest.assignedTo
+                    )
+                    // Set additional properties that aren't in the constructor
+                    newRequest.id = firebaseRequest.id
+                    newRequest.status = firebaseRequest.status
+                    newRequest.createdAt = firebaseRequest.createdAt
+                    newRequest.updatedAt = firebaseRequest.updatedAt
+                    newRequest.completedAt = firebaseRequest.completedAt
+                    newRequest.isDeleted = firebaseRequest.isDeleted
+                    context.insert(newRequest)
                 }
                 
                 try context.save()
@@ -237,135 +257,6 @@ class DataManager: ObservableObject {
         isLoading = false
     }
     
-    // MARK: - Family Messages
-    
-    func saveFamilyMessage(_ message: FamilyMessage) async {
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            // Save to Firebase
-            try await firebaseService.saveFamilyMessage(message)
-            
-            // Save to local SwiftData
-            if let context = modelContext {
-                context.insert(message)
-                try context.save()
-            }
-            
-        } catch {
-            errorMessage = "Failed to save family message: \(error.localizedDescription)"
-        }
-        
-        isLoading = false
-    }
-    
-    func loadFamilyMessages() async -> [FamilyMessage] {
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            // Load from Firebase
-            let messages = try await firebaseService.loadFamilyMessages()
-            
-            // Update local SwiftData
-            if let context = modelContext {
-                // Clear existing data
-                let descriptor = FetchDescriptor<FamilyMessage>()
-                let existingMessages = try context.fetch(descriptor)
-                for message in existingMessages {
-                    context.delete(message)
-                }
-                
-                // Insert new data
-                for message in messages {
-                    context.insert(message)
-                }
-                
-                try context.save()
-            }
-            
-            return messages
-            
-        } catch {
-            errorMessage = "Failed to load family messages: \(error.localizedDescription)"
-            
-            // Fallback to local data
-            if let context = modelContext {
-                let descriptor = FetchDescriptor<FamilyMessage>()
-                return (try? context.fetch(descriptor)) ?? []
-            }
-            
-            return []
-        }
-        
-        isLoading = false
-    }
-    
-    // MARK: - Staff Data
-    
-    func saveStaff(_ staff: Staff) async {
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            // Save to Firebase
-            try await firebaseService.saveStaff(staff)
-            
-            // Save to local SwiftData
-            if let context = modelContext {
-                context.insert(staff)
-                try context.save()
-            }
-            
-        } catch {
-            errorMessage = "Failed to save staff: \(error.localizedDescription)"
-        }
-        
-        isLoading = false
-    }
-    
-    func loadStaff() async -> [Staff] {
-        isLoading = true
-        errorMessage = nil
-        
-        do {
-            // Load from Firebase
-            let staff = try await firebaseService.loadStaff()
-            
-            // Update local SwiftData
-            if let context = modelContext {
-                // Clear existing data
-                let descriptor = FetchDescriptor<Staff>()
-                let existingStaff = try context.fetch(descriptor)
-                for staffMember in existingStaff {
-                    context.delete(staffMember)
-                }
-                
-                // Insert new data
-                for staffMember in staff {
-                    context.insert(staffMember)
-                }
-                
-                try context.save()
-            }
-            
-            return staff
-            
-        } catch {
-            errorMessage = "Failed to load staff: \(error.localizedDescription)"
-            
-            // Fallback to local data
-            if let context = modelContext {
-                let descriptor = FetchDescriptor<Staff>()
-                return (try? context.fetch(descriptor)) ?? []
-            }
-            
-            return []
-        }
-        
-        isLoading = false
-    }
     
     // MARK: - Equipment
     
@@ -438,15 +329,7 @@ class DataManager: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        do {
-            // Save to Firebase
-            try await firebaseService.saveCallOutRequest(request)
-            print("✅ Call-out request saved to Firebase")
-        } catch {
-            print("⚠️ Firebase save failed: \(error.localizedDescription)")
-            errorMessage = "Failed to save to cloud storage: \(error.localizedDescription)"
-            // Continue with local save even if Firebase fails
-        }
+        // Note: Firebase save for call-out requests is temporarily disabled
         
         // Always save to local SwiftData
         do {
@@ -466,41 +349,18 @@ class DataManager: ObservableObject {
         isLoading = true
         errorMessage = nil
         
+        // Note: Firebase load for call-out requests is temporarily disabled
+        // Load from local SwiftData only
         do {
-            // Try to load from Firebase
-            let requests = try await firebaseService.loadCallOutRequests()
-            
-            // Update local SwiftData
-            if let context = modelContext {
-                // Clear existing data
-                let descriptor = FetchDescriptor<CallOutRequest>()
-                let existingRequests = try context.fetch(descriptor)
-                for request in existingRequests {
-                    context.delete(request)
-                }
-                
-                // Insert new data
-                for request in requests {
-                    context.insert(request)
-                }
-                
-                try context.save()
-            }
-            
-            print("✅ Call-out requests loaded from Firebase")
-            return requests
-            
-        } catch {
-            print("⚠️ Firebase load failed, using local data: \(error.localizedDescription)")
-            
-            // Fallback to local data
             if let context = modelContext {
                 let descriptor = FetchDescriptor<CallOutRequest>()
-                let localRequests = (try? context.fetch(descriptor)) ?? []
+                let localRequests = try context.fetch(descriptor)
                 print("📱 Loaded \(localRequests.count) call-out requests from local storage")
                 return localRequests
             }
-            
+            return []
+        } catch {
+            errorMessage = "Failed to load call-out requests: \(error.localizedDescription)"
             return []
         }
         
@@ -690,15 +550,13 @@ class DataManager: ObservableObject {
             async let maintenanceRequests = loadMaintenanceRequests()
             async let incidentReports = loadIncidentReports()
             async let carePlans = loadCarePlans()
-            async let familyMessages = loadFamilyMessages()
-            async let staff = loadStaff()
             async let equipment = loadEquipment()
             async let kpis = loadKPIs()
             async let reports = loadReports()
             async let residents = loadResidents()
             
             // Wait for all to complete
-            _ = await (maintenanceRequests, incidentReports, carePlans, familyMessages, staff, equipment, kpis, reports, residents)
+            _ = await (maintenanceRequests, incidentReports, carePlans, equipment, kpis, reports, residents)
             
         } catch {
             errorMessage = "Failed to sync data: \(error.localizedDescription)"

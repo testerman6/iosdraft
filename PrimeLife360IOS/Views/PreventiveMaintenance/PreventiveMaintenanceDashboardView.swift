@@ -8,183 +8,252 @@ struct PreventiveMaintenanceDashboardView: View {
     @Query private var maintenanceRecords: [MaintenanceRecord]
     @Query private var safetyIncidents: [SafetyIncident]
     @State private var showingAddEquipment = false
+    @State private var showingEquipmentList = false
+    @State private var showingQRScanner = false
+    @State private var showingTesting = false
+    @State private var showingReports = false
+    
+    private var urgentServices: [ServiceSchedule] {
+        serviceSchedules.filter { $0.status == .overdue }
+    }
+    
+    private var dueSoonServices: [ServiceSchedule] {
+        serviceSchedules.filter { schedule in
+            schedule.status == .scheduled && 
+            Calendar.current.dateComponents([.day], from: Date(), to: schedule.scheduledDate).day ?? 0 <= 7
+        }
+    }
     
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // Header
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Preventive Maintenance")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundColor(.primary)
-                        
-                        Text("Equipment lifecycle management")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                // Header
+                VStack(spacing: 8) {
+                    Text("EQUIPMENT CARE")
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
                     
-                    // Key Metrics
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 16) {
-                        MetricCard(
-                            title: "Total Equipment",
-                            value: "\(equipment.count)",
-                            icon: "wrench.and.screwdriver",
-                            color: .blue
-                        )
+                    Text("Keep everything working safely")
+                        .font(.title3)
+                        .fontWeight(.medium)
+                        .foregroundColor(.white.opacity(0.9))
+                }
+                .padding(.top, 40)
+                .padding(.bottom, 30)
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(
+                        colors: [Color.blue, Color.blue.opacity(0.8)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                
+                // Main Content
+                ScrollView {
+                    VStack(spacing: 30) {
+                        Spacer(minLength: 20)
                         
-                        MetricCard(
-                            title: "Due for Service",
-                            value: "\(serviceSchedules.filter { $0.status == .scheduled }.count)",
-                            icon: "clock",
-                            color: .orange
-                        )
+                        // Urgent Alerts
+                        if !urgentServices.isEmpty {
+                            VStack(spacing: 12) {
+                                HStack {
+                                    Image(systemName: "exclamationmark.triangle.fill")
+                                        .font(.title2)
+                                        .foregroundColor(.red)
+                                    Text("\(urgentServices.count) OVERDUE SERVICES")
+                                        .font(.headline)
+                                        .fontWeight(.bold)
+                                        .foregroundColor(.red)
+                                }
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(.red.opacity(0.1))
+                                        .stroke(.red.opacity(0.3), lineWidth: 2)
+                                )
+                            }
+                            .padding(.horizontal, 20)
+                        }
                         
-                        MetricCard(
-                            title: "Overdue",
-                            value: "\(serviceSchedules.filter { $0.status == .overdue }.count)",
-                            icon: "exclamationmark.triangle",
-                            color: .red
-                        )
+                        // Due Soon Alerts
+                        if !dueSoonServices.isEmpty {
+                            VStack(spacing: 12) {
+                                HStack {
+                                    Image(systemName: "clock.fill")
+                                        .font(.title2)
+                                        .foregroundColor(.orange)
+                                    Text("\(dueSoonServices.count) DUE THIS WEEK")
+                                        .font(.headline)
+                                        .fontWeight(.bold)
+                                        .foregroundColor(.orange)
+                                }
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(.orange.opacity(0.1))
+                                        .stroke(.orange.opacity(0.3), lineWidth: 2)
+                                )
+                            }
+                            .padding(.horizontal, 20)
+                        }
                         
-                        MetricCard(
-                            title: "Completed Today",
-                            value: "\(serviceSchedules.filter { $0.status == .completed }.count)",
-                            icon: "checkmark.circle",
-                            color: .green
-                        )
-                    }
-                    .padding(.horizontal)
-                    
-                    // Quick Actions
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Quick Actions")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal)
+                        // Four Main Action Buttons
+                        VStack(spacing: 25) {
+                            // ADD EQUIPMENT Button
+                            BigActionButton(
+                                title: "ADD EQUIPMENT",
+                                subtitle: "Register new equipment",
+                                icon: "plus.circle.fill",
+                                color: .blue,
+                                action: {
+                                    showingAddEquipment = true
+                                }
+                            )
+                            
+                            // VIEW EQUIPMENT Button
+                            BigActionButton(
+                                title: "VIEW EQUIPMENT",
+                                subtitle: "See all your equipment",
+                                icon: "list.bullet.rectangle.fill",
+                                color: .green,
+                                action: {
+                                    showingEquipmentList = true
+                                }
+                            )
+                            
+                            // SCAN QR CODE Button
+                            BigActionButton(
+                                title: "SCAN QR CODE",
+                                subtitle: "Find equipment quickly",
+                                icon: "qrcode.viewfinder",
+                                color: .orange,
+                                action: {
+                                    showingQRScanner = true
+                                }
+                            )
+                            
+                            // SAFETY TESTING Button
+                            BigActionButton(
+                                title: "SAFETY TESTING",
+                                subtitle: "Fire alarms & emergency lights",
+                                icon: "checkmark.shield.fill",
+                                color: .red,
+                                action: {
+                                    showingTesting = true
+                                }
+                            )
+                        }
+                        .padding(.horizontal, 20)
                         
-                        LazyVGrid(columns: [
-                            GridItem(.flexible()),
-                            GridItem(.flexible())
-                        ], spacing: 12) {
-                            NavigationLink(destination: EquipmentListPlaceholderView()) {
-                                QuickActionCard(
-                                    title: "Equipment",
-                                    subtitle: "Manage assets",
+                        // Quick Stats
+                        VStack(spacing: 16) {
+                            Text("QUICK STATS")
+                                .font(.headline)
+                                .fontWeight(.bold)
+                                .foregroundColor(.secondary)
+                                .padding(.horizontal, 20)
+                            
+                            LazyVGrid(columns: [
+                                GridItem(.flexible()),
+                                GridItem(.flexible())
+                            ], spacing: 16) {
+                                SimpleStatCard(
+                                    title: "Total Equipment",
+                                    value: "\(equipment.count)",
                                     icon: "wrench.and.screwdriver.fill",
                                     color: .blue
                                 )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            NavigationLink(destination: QRCodeScannerView()) {
-                                QuickActionCard(
-                                    title: "Scan QR Code",
-                                    subtitle: "Equipment lookup",
-                                    icon: "qrcode.viewfinder",
+                                
+                                SimpleStatCard(
+                                    title: "Completed Today",
+                                    value: "\(serviceSchedules.filter { $0.status == .completed }.count)",
+                                    icon: "checkmark.circle.fill",
                                     color: .green
                                 )
                             }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            NavigationLink(destination: TestingDashboardView()) {
-                                QuickActionCard(
-                                    title: "Testing",
-                                    subtitle: "Fire & Safety",
-                                    icon: "checkmark.shield.fill",
-                                    color: .orange
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            NavigationLink(destination: PreventiveMaintenanceAnalyticsView()) {
-                                QuickActionCard(
-                                    title: "Reports",
-                                    subtitle: "Analytics",
-                                    icon: "chart.bar.fill",
-                                    color: .purple
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
+                            .padding(.horizontal, 20)
                         }
-                        .padding(.horizontal)
-                    }
-                    
-                    // Upcoming Services
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Upcoming Services")
+                        
+                        Spacer(minLength: 20)
+                        
+                        // Footer Info
+                        VStack(spacing: 8) {
+                            Text("Need Help?")
                                 .font(.headline)
                                 .fontWeight(.semibold)
+                                .foregroundColor(.secondary)
                             
-                            Spacer()
-                            
-                            NavigationLink(destination: EquipmentListPlaceholderView()) {
-                                Text("View All")
-                                    .font(.caption)
-                                    .foregroundColor(Color.accentColor)
-                            }
+                            Text("Call: 555-EQUIP (555-37847)")
+                                .font(.title3)
+                                .fontWeight(.bold)
+                                .foregroundColor(.blue)
                         }
-                        .padding(.horizontal)
-                        
-                        if serviceSchedules.isEmpty {
-                            EmptyStateView(selectedTab: .active)
-                                .padding(.horizontal)
-                        } else {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 12) {
-                                    ForEach(serviceSchedules.prefix(5), id: \.id) { schedule in
-                                        ServiceScheduleCard(schedule: schedule)
-                                    }
-                                }
-                                .padding(.horizontal)
-                            }
-                        }
+                        .padding(.bottom, 30)
                     }
-                    
-                    Spacer(minLength: 100)
+                    .frame(maxWidth: .infinity)
                 }
+                .background(Color(.systemBackground))
             }
-            .navigationBarHidden(true)
-            .overlay(
-                // Floating Action Button
-                VStack {
-                    Spacer()
-                    HStack {
-                        Spacer()
-                        Button(action: {
-                            showingAddEquipment = true
-                        }) {
-                            Image(systemName: "plus")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.white)
-                                .frame(width: 56, height: 56)
-                                .background(
-                                    Circle()
-                                        .fill(Color.accentColor)
-                                        .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 2)
-                                )
-                        }
-                        .padding(.trailing, 20)
-                        .padding(.bottom, 20)
-                    }
-                }
-            )
         }
+        .ignoresSafeArea(.all)
         .sheet(isPresented: $showingAddEquipment) {
             AddEquipmentView()
+        }
+        .sheet(isPresented: $showingEquipmentList) {
+            EquipmentListView()
+        }
+        .sheet(isPresented: $showingQRScanner) {
+            QRCodeScannerView()
+        }
+        .sheet(isPresented: $showingTesting) {
+            TestingDashboardView()
+        }
+        .sheet(isPresented: $showingReports) {
+            PreventiveMaintenanceAnalyticsView()
         }
     }
 }
 
 // MARK: - Supporting Views
+
+// BigActionButton is now defined in Extensions/ButtonStyles.swift
+
+struct SimpleStatCard: View {
+    let title: String
+    let value: String
+    let icon: String
+    let color: Color
+    
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundColor(color)
+            
+            Text(value)
+                .font(.title)
+                .fontWeight(.bold)
+                .foregroundColor(.primary)
+            
+            Text(title)
+                .font(.caption)
+                .fontWeight(.medium)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        )
+    }
+}
+
+// ScaleButtonStyle is now defined in Extensions/ButtonStyles.swift
 
 struct ScheduleStatusBadge: View {
     let status: ScheduleStatus

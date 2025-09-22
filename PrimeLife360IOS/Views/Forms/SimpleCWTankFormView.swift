@@ -167,21 +167,13 @@ struct SimpleCWTankFormView: View {
                         VStack(spacing: 16) {
                             // Make-up Temperature
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Make-up Water Temperature")
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
-                                
-                                HStack {
-                                    TextField("Temperature", value: $makeUpTemp, format: .number)
-                                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                                        .keyboardType(.decimalPad)
-                                        .font(.title2)
-                                        .multilineTextAlignment(.center)
-                                    
-                                    Text("°C")
-                                        .font(.title2)
-                                        .fontWeight(.bold)
-                                }
+                                ModernNumberField(
+                                    title: "Make-up Water Temperature",
+                                    value: $makeUpTemp,
+                                    placeholder: "Temperature",
+                                    icon: "thermometer",
+                                    unit: "°C"
+                                )
                                 
                                 Text("Should be less than 20°C")
                                     .font(.caption)
@@ -190,21 +182,13 @@ struct SimpleCWTankFormView: View {
                             
                             // Storage Temperature
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Storage Water Temperature")
-                                    .font(.subheadline)
-                                    .fontWeight(.medium)
-                                
-                                HStack {
-                                    TextField("Temperature", value: $storageTemp, format: .number)
-                                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                                        .keyboardType(.decimalPad)
-                                        .font(.title2)
-                                        .multilineTextAlignment(.center)
-                                    
-                                    Text("°C")
-                                        .font(.title2)
-                                        .fontWeight(.bold)
-                                }
+                                ModernNumberField(
+                                    title: "Storage Water Temperature",
+                                    value: $storageTemp,
+                                    placeholder: "Temperature",
+                                    icon: "thermometer",
+                                    unit: "°C"
+                                )
                                 
                                 Text("Should be less than 20°C")
                                     .font(.caption)

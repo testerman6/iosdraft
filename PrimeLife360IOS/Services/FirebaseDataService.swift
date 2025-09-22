@@ -9,6 +9,7 @@ import Foundation
 import FirebaseFirestore
 import FirebaseStorage
 import SwiftUI
+import Network
 
 class FirebaseDataService {
     static let shared = FirebaseDataService()
@@ -16,12 +17,39 @@ class FirebaseDataService {
     private let db = Firestore.firestore()
     private let storage = Storage.storage()
     private var isFirebaseAvailable = true
+    private let networkMonitor = NWPathMonitor()
+    private let networkQueue = DispatchQueue(label: "NetworkMonitor")
     
     private init() {
+        // Start network monitoring
+        startNetworkMonitoring()
         // Test Firebase connection on initialization
         testFirebaseConnection()
         // Initialize collections
         initializeCollections()
+    }
+    
+    deinit {
+        networkMonitor.cancel()
+    }
+    
+    private func startNetworkMonitoring() {
+        networkMonitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                
+                if path.status == .satisfied {
+                    print("🌐 Network connection restored")
+                    if !self.isFirebaseAvailable {
+                        print("🔄 Retesting Firebase connection...")
+                        self.testFirebaseConnection()
+                    }
+                } else {
+                    print("🌐 Network connection lost")
+                }
+            }
+        }
+        networkMonitor.start(queue: networkQueue)
     }
     
     // MARK: - Connection Testing
@@ -34,13 +62,20 @@ class FirebaseDataService {
                 isFirebaseAvailable = true
                 print("✅ Firebase connection successful")
             } catch {
-                isFirebaseAvailable = false
-                print("⚠️ Firebase connection failed: \(error.localizedDescription)")
-                print("📱 App will continue with local data only")
-                
-                // Check if it's a database not found error
-                if error.localizedDescription.contains("database (default) does not exist") {
-                    print("💡 To fix this: Visit https://console.firebase.google.com/ and create a Firestore database for your project")
+                // Don't mark Firebase as unavailable for certain non-critical errors
+                if error.localizedDescription.contains("aps-environment") || 
+                   error.localizedDescription.contains("Firebase In-App Messaging") {
+                    print("⚠️ Firebase messaging configuration issue (non-critical): \(error.localizedDescription)")
+                    isFirebaseAvailable = true // Still allow other Firebase operations
+                } else {
+                    isFirebaseAvailable = false
+                    print("⚠️ Firebase connection failed: \(error.localizedDescription)")
+                    print("📱 App will continue with local data only")
+                    
+                    // Check if it's a database not found error
+                    if error.localizedDescription.contains("database (default) does not exist") {
+                        print("💡 To fix this: Visit https://console.firebase.google.com/ and create a Firestore database for your project")
+                    }
                 }
             }
         }
@@ -62,14 +97,10 @@ class FirebaseDataService {
             "maintenanceRequests",
             "maintenancePhotos", 
             "maintenanceComments",
-            "callOutRequests",
             "incidentReports",
             "incidentPhotos",
             "incidentComments",
             "carePlans",
-            "familyMessages",
-            "messageAttachments",
-            "staff",
             "equipment",
             "kpis",
             "reports",
@@ -227,28 +258,67 @@ class FirebaseDataService {
         let photoData = try MaintenancePhotoData(from: photo, requestId: requestId)
         try await save(photoData, to: "maintenancePhotos", documentId: photo.id.uuidString)
         
-        // Upload image to Storage with enhanced error handling and validation
-        do {
-            // Create the storage reference with proper folder structure
-            let imageRef = storage.reference().child("maintenance/\(requestId)/\(photo.id.uuidString).jpg")
-            let metadata = StorageMetadata()
-            metadata.contentType = "image/jpeg"
-            
-            // Upload the image data
-            let uploadTask = try await imageRef.putDataAsync(photo.imageData, metadata: metadata)
-            
-            // Verify the upload was successful by checking if the file exists
+        // Upload image to Storage with retry logic and enhanced error handling
+        try await uploadImageWithRetry(photo.imageData, path: "maintenance/\(requestId)/\(photo.id.uuidString).jpg")
+    }
+    
+    private func uploadImageWithRetry(_ imageData: Data, path: String, maxRetries: Int = 3) async throws {
+        var lastError: Error?
+        
+        for attempt in 1...maxRetries {
             do {
-                let _ = try await imageRef.getMetadata()
-                print("✅ Image uploaded and verified in Firebase Storage: maintenance/\(requestId)/\(photo.id.uuidString).jpg")
+                // Create the storage reference with proper folder structure
+                let imageRef = storage.reference().child(path)
+                let metadata = StorageMetadata()
+                metadata.contentType = "image/jpeg"
+                
+                // Upload the image data with timeout
+                let uploadTask = try await withTimeout(seconds: 30) {
+                    try await imageRef.putDataAsync(imageData, metadata: metadata)
+                }
+                
+                // Verify the upload was successful by checking if the file exists
+                let _ = try await withTimeout(seconds: 10) {
+                    try await imageRef.getMetadata()
+                }
+                
+                print("✅ Image uploaded and verified in Firebase Storage: \(path)")
+                return // Success, exit retry loop
+                
             } catch {
-                print("⚠️ Image upload completed but verification failed: \(error.localizedDescription)")
-                throw error
+                lastError = error
+                print("⚠️ Upload attempt \(attempt)/\(maxRetries) failed for \(path): \(error.localizedDescription)")
+                
+                if attempt < maxRetries {
+                    // Exponential backoff: wait 2^attempt seconds
+                    let delay = pow(2.0, Double(attempt))
+                    try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                }
             }
-        } catch {
-            print("⚠️ Failed to upload image to Firebase Storage: \(error.localizedDescription)")
-            // Re-throw the error to ensure the user knows the upload failed
-            throw error
+        }
+        
+        // All retries failed
+        print("❌ Failed to upload image after \(maxRetries) attempts: \(path)")
+        throw lastError ?? FirebaseError.uploadFailed
+    }
+    
+    private func withTimeout<T>(seconds: TimeInterval, operation: @escaping () async throws -> T) async throws -> T {
+        return try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask {
+                try await operation()
+            }
+            
+            group.addTask {
+                try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                throw FirebaseError.uploadFailed
+            }
+            
+            guard let result = try await group.next() else {
+                throw FirebaseError.uploadFailed
+            }
+            
+            group.cancelAll()
+            return result
         }
     }
     
@@ -417,76 +487,6 @@ class FirebaseDataService {
         return carePlanDataList.compactMap { try? CarePlan(from: $0) }
     }
     
-    // MARK: - Family Messages
-    
-    func saveFamilyMessage(_ message: FamilyMessage) async throws {
-        let messageData = try FamilyMessageData(from: message)
-        try await save(messageData, to: "familyMessages", documentId: message.id.uuidString)
-        
-        // Save attachments
-        for attachment in message.attachments {
-            try await saveMessageAttachment(attachment, messageId: message.id.uuidString)
-        }
-    }
-    
-    func loadFamilyMessages() async throws -> [FamilyMessage] {
-        let messageDataList = try await loadAll(FamilyMessageData.self, from: "familyMessages")
-        var messages: [FamilyMessage] = []
-        
-        for messageData in messageDataList {
-            var message = try FamilyMessage(from: messageData)
-            
-            // Load attachments
-            message.attachments = try await loadMessageAttachments(messageId: messageData.id)
-            
-            messages.append(message)
-        }
-        
-        return messages
-    }
-    
-    private func saveMessageAttachment(_ attachment: MessageAttachment, messageId: String) async throws {
-        let attachmentData = try MessageAttachmentData(from: attachment, messageId: messageId)
-        try await save(attachmentData, to: "messageAttachments", documentId: attachment.id.uuidString)
-        
-        // Upload file to Storage
-        let fileRef = storage.reference().child("attachments/\(messageId)/\(attachment.id.uuidString)")
-        _ = try await fileRef.putDataAsync(attachment.fileData)
-    }
-    
-    private func loadMessageAttachments(messageId: String) async throws -> [MessageAttachment] {
-        let snapshot = try await db.collection("messageAttachments")
-            .whereField("messageId", isEqualTo: messageId)
-            .getDocuments()
-        
-        var attachments: [MessageAttachment] = []
-        
-        for document in snapshot.documents {
-            let attachmentData = try document.data(as: MessageAttachmentData.self)
-            
-            // Download file from Storage
-            let fileRef = storage.reference().child("attachments/\(messageId)/\(attachmentData.id)")
-            let fileData = try await fileRef.data(maxSize: 50 * 1024 * 1024) // 50MB limit
-            
-            var attachment = try MessageAttachment(from: attachmentData)
-            attachment.fileData = fileData
-            attachments.append(attachment)
-        }
-        
-        return attachments
-    }
-    
-    // MARK: - Staff Data
-    
-    func saveStaff(_ staff: Staff) async throws {
-        let staffData = try StaffData(from: staff)
-        try await save(staffData, to: "staff", documentId: staff.id.uuidString)
-    }
-    
-    func loadStaff() async throws -> [Staff] {
-        let staffDataList = try await loadAll(StaffData.self, from: "staff")
-        return staffDataList.compactMap { try? Staff(from: $0) }
-    }
     
     // MARK: - Equipment
     
@@ -500,17 +500,6 @@ class FirebaseDataService {
         return equipmentDataList.compactMap { try? Equipment(from: $0) }
     }
     
-    // MARK: - Call-Out Requests
-    
-    func saveCallOutRequest(_ request: CallOutRequest) async throws {
-        let requestData = try CallOutRequestData(from: request)
-        try await save(requestData, to: "callOutRequests", documentId: request.id.uuidString)
-    }
-    
-    func loadCallOutRequests() async throws -> [CallOutRequest] {
-        let requestDataList = try await loadAll(CallOutRequestData.self, from: "callOutRequests")
-        return requestDataList.compactMap { try? CallOutRequest(from: $0) }
-    }
     
     // MARK: - Analytics Data
     

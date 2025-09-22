@@ -19,203 +19,177 @@ struct TestingDashboardView: View {
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // Header
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Testing Dashboard")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundColor(.primary)
-                        
-                        Text("Fire safety, emergency lighting, and compliance testing")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
+            VStack(spacing: 0) {
+                // Header
+                VStack(spacing: 8) {
+                    Text("SAFETY TESTING")
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
                     
-                    // Test Type Filter
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Test Type Filter")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal)
-                        
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                TestTypeFilterButton(
-                                    title: "All Tests",
-                                    isSelected: selectedTestType == nil
-                                ) {
-                                    selectedTestType = nil
-                                }
-                                
-                                ForEach(getAllTestTypes(), id: \.self) { testType in
-                                    TestTypeFilterButton(
-                                        title: testType.rawValue,
-                                        isSelected: selectedTestType == testType
-                                    ) {
-                                        selectedTestType = testType
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                        }
-                    }
-                    
-                    // Key Metrics
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 16) {
-                        TestingMetricCard(
-                            title: "Total Tests",
-                            value: "\(testingRecords.count)",
-                            icon: "checkmark.shield",
-                            color: .blue
-                        )
-                        
-                        TestingMetricCard(
-                            title: "Passed Tests",
-                            value: "\(testingRecords.filter { $0.testResult == .passed }.count)",
-                            icon: "checkmark.circle.fill",
-                            color: .green
-                        )
-                        
-                        TestingMetricCard(
-                            title: "Failed Tests",
-                            value: "\(testingRecords.filter { $0.testResult == .failed }.count)",
-                            icon: "xmark.circle.fill",
-                            color: .red
-                        )
-                        
-                        TestingMetricCard(
-                            title: "Compliant",
-                            value: "\(testingRecords.filter { $0.complianceStatus == .compliant }.count)",
-                            icon: "checkmark.shield.fill",
-                            color: .green
-                        )
-                    }
-                    .padding(.horizontal)
-                    
-                    // Critical Testing Categories
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Critical Testing Categories")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal)
-                        
-                        LazyVGrid(columns: [
-                            GridItem(.flexible()),
-                            GridItem(.flexible())
-                        ], spacing: 12) {
-                            CriticalTestCard(
-                                title: "Fire Testing",
-                                subtitle: "Fire alarms, smoke detectors",
-                                icon: "flame.fill",
-                                color: .red,
-                                testType: .fireTesting
-                            ) {
-                                selectedTestType = .fireTesting
-                            }
-                            
-                            CriticalTestCard(
-                                title: "Emergency Lighting",
-                                subtitle: "Exit signs, emergency lights",
-                                icon: "lightbulb.fill",
-                                color: .yellow,
-                                testType: .emergencyLightTesting
-                            ) {
-                                selectedTestType = .emergencyLightTesting
-                            }
-                            
-                            CriticalTestCard(
-                                title: "Water Testing",
-                                subtitle: "Water systems, pressure",
-                                icon: "drop.fill",
-                                color: .blue,
-                                testType: .waterTesting
-                            ) {
-                                selectedTestType = .waterTesting
-                            }
-                            
-                            CriticalTestCard(
-                                title: "Legionella Testing",
-                                subtitle: "Water safety, temperature",
-                                icon: "drop.circle.fill",
-                                color: .orange,
-                                testType: .legionellaTesting
-                            ) {
-                                selectedTestType = .legionellaTesting
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                    
-                    // Equipment by Test Type
-                    if let testType = selectedTestType {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Equipment for \(testType.rawValue)")
-                                .font(.headline)
-                                .fontWeight(.semibold)
-                                .padding(.horizontal)
-                            
-                            if filteredEquipment.isEmpty {
-                                EmptyTestEquipmentView()
-                                    .padding(.horizontal)
-                            } else {
-                                LazyVGrid(columns: [
-                                    GridItem(.flexible()),
-                                    GridItem(.flexible())
-                                ], spacing: 12) {
-                                    ForEach(filteredEquipment, id: \.id) { equipment in
-                                        TestEquipmentCard(equipment: equipment, testType: testType)
-                                    }
-                                }
-                                .padding(.horizontal)
-                            }
-                        }
-                    }
-                    
-                    // Recent Test Results
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Recent Test Results")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal)
-                        
-                        if testingRecords.isEmpty {
-                            EmptyTestResultsView()
-                                .padding(.horizontal)
-                        } else {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 12) {
-                                    ForEach(testingRecords.sorted(by: { $0.testDate > $1.testDate }).prefix(10), id: \.id) { test in
-                                        RecentTestResultCard(test: test)
-                                    }
-                                }
-                                .padding(.horizontal)
-                            }
-                        }
-                    }
-                    
-                    // Compliance Overview
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Compliance Overview")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .padding(.horizontal)
-                        
-                        ComplianceOverviewGrid(testingRecords: testingRecords)
-                            .padding(.horizontal)
-                    }
-                    
-                    Spacer(minLength: 100)
+                    Text("Fire alarms, emergency lights & safety checks")
+                        .font(.title3)
+                        .fontWeight(.medium)
+                        .foregroundColor(.white.opacity(0.9))
                 }
+                .padding(.top, 20)
+                .padding(.bottom, 20)
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(
+                        colors: [Color.red, Color.red.opacity(0.8)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                
+                // Main Content
+                ScrollView {
+                    VStack(spacing: 30) {
+                        Spacer(minLength: 20)
+                        
+                        // Quick Stats
+                        VStack(spacing: 16) {
+                            Text("TESTING OVERVIEW")
+                                .font(.headline)
+                                .fontWeight(.bold)
+                                .foregroundColor(.secondary)
+                                .padding(.horizontal, 20)
+                            
+                            LazyVGrid(columns: [
+                                GridItem(.flexible()),
+                                GridItem(.flexible())
+                            ], spacing: 16) {
+                                SimpleStatCard(
+                                    title: "Total Tests",
+                                    value: "\(testingRecords.count)",
+                                    icon: "checkmark.shield.fill",
+                                    color: .blue
+                                )
+                                
+                                SimpleStatCard(
+                                    title: "Passed Tests",
+                                    value: "\(testingRecords.filter { $0.testResult == .passed }.count)",
+                                    icon: "checkmark.circle.fill",
+                                    color: .green
+                                )
+                                
+                                SimpleStatCard(
+                                    title: "Failed Tests",
+                                    value: "\(testingRecords.filter { $0.testResult == .failed }.count)",
+                                    icon: "xmark.circle.fill",
+                                    color: .red
+                                )
+                                
+                                SimpleStatCard(
+                                    title: "Compliant",
+                                    value: "\(testingRecords.filter { $0.complianceStatus == .compliant }.count)",
+                                    icon: "checkmark.shield.fill",
+                                    color: .green
+                                )
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                        
+                        // Critical Testing Categories
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("SAFETY TEST TYPES")
+                                .font(.headline)
+                                .fontWeight(.bold)
+                                .foregroundColor(.primary)
+                                .padding(.horizontal, 20)
+                            
+                            VStack(spacing: 20) {
+                                BigActionButton(
+                                    title: "FIRE TESTING",
+                                    subtitle: "Fire alarms & smoke detectors",
+                                    icon: "flame.fill",
+                                    color: .red,
+                                    action: {
+                                        selectedTestType = .fireTesting
+                                    }
+                                )
+                                
+                                BigActionButton(
+                                    title: "EMERGENCY LIGHTING",
+                                    subtitle: "Exit signs & emergency lights",
+                                    icon: "lightbulb.fill",
+                                    color: .yellow,
+                                    action: {
+                                        selectedTestType = .emergencyLightTesting
+                                    }
+                                )
+                                
+                                BigActionButton(
+                                    title: "WATER TESTING",
+                                    subtitle: "Water systems & pressure",
+                                    icon: "drop.fill",
+                                    color: .blue,
+                                    action: {
+                                        selectedTestType = .waterTesting
+                                    }
+                                )
+                                
+                                BigActionButton(
+                                    title: "LEGIONELLA TESTING",
+                                    subtitle: "Water safety & temperature",
+                                    icon: "drop.circle.fill",
+                                    color: .orange,
+                                    action: {
+                                        selectedTestType = .legionellaTesting
+                                    }
+                                )
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                        
+                        // Equipment by Test Type
+                        if let testType = selectedTestType {
+                            VStack(alignment: .leading, spacing: 16) {
+                                Text("EQUIPMENT FOR \(testType.rawValue.uppercased())")
+                                    .font(.headline)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.primary)
+                                    .padding(.horizontal, 20)
+                                
+                                if filteredEquipment.isEmpty {
+                                    VStack(spacing: 20) {
+                                        Image(systemName: "wrench.and.screwdriver")
+                                            .font(.system(size: 60))
+                                            .foregroundColor(.secondary)
+                                        
+                                        Text("NO EQUIPMENT FOUND")
+                                            .font(.title)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.secondary)
+                                        
+                                        Text("No equipment found for this test type")
+                                            .font(.headline)
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(.horizontal, 20)
+                                } else {
+                                    LazyVGrid(columns: [
+                                        GridItem(.flexible()),
+                                        GridItem(.flexible())
+                                    ], spacing: 16) {
+                                        ForEach(filteredEquipment, id: \.id) { equipment in
+                                            SimpleTestEquipmentCard(equipment: equipment, testType: testType)
+                                        }
+                                    }
+                                    .padding(.horizontal, 20)
+                                }
+                            }
+                        }
+                        
+                        Spacer(minLength: 20)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .background(Color(.systemBackground))
             }
-            .navigationBarHidden(true)
         }
+        .navigationBarHidden(true)
     }
     
     private func getAllTestTypes() -> [ServiceType] {
@@ -235,6 +209,60 @@ struct TestingDashboardView: View {
         default:
             return [.inspection, .preventive, .calibration]
         }
+    }
+}
+
+// MARK: - Simple Test Equipment Card
+struct SimpleTestEquipmentCard: View {
+    let equipment: PreventiveEquipment
+    let testType: ServiceType
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: equipment.category.icon)
+                    .foregroundColor(equipment.category.color)
+                    .font(.title2)
+                
+                Spacer()
+                
+                if let lastTest = equipment.testingHistory.last(where: { $0.testType == testType }) {
+                    Image(systemName: lastTest.testResult.icon)
+                        .foregroundColor(lastTest.testResult.color)
+                        .font(.title3)
+                }
+            }
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text(equipment.name)
+                    .font(.headline)
+                    .fontWeight(.bold)
+                    .foregroundColor(.primary)
+                    .lineLimit(2)
+                
+                Text(equipment.location)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                
+                if let lastTest = equipment.testingHistory.last(where: { $0.testType == testType }) {
+                    Text("Last: \(lastTest.testDate.formatted(date: .abbreviated, time: .omitted))")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("Never tested")
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                        .fontWeight(.semibold)
+                }
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        )
     }
 }
 

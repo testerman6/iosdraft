@@ -33,10 +33,6 @@ struct SideNavigationView: View {
                 return authService.hasPermission(for: "maintenance")
             case .careQuality:
                 return authService.hasPermission(for: "careQuality")
-            case .familyEngagement:
-                return authService.hasPermission(for: "familyEngagement")
-            case .staffing:
-                return authService.hasPermission(for: "staffing")
             case .preventiveMaintenance:
                 return authService.hasPermission(for: "preventiveMaintenance")
             case .analytics:
@@ -398,8 +394,6 @@ struct SideMenuFooterItem: View {
 enum ModuleType: CaseIterable {
     case maintenance
     case careQuality
-    case familyEngagement
-    case staffing
     case preventiveMaintenance
     case analytics
     case forms
@@ -412,10 +406,6 @@ enum ModuleType: CaseIterable {
             return "Maintenance"
         case .careQuality:
             return "Care Quality"
-        case .familyEngagement:
-            return "Family Engagement"
-        case .staffing:
-            return "Staffing"
         case .preventiveMaintenance:
             return "Preventive Maintenance"
         case .analytics:
@@ -435,10 +425,6 @@ enum ModuleType: CaseIterable {
             return "Request tracking & management"
         case .careQuality:
             return "Compliance & incident reports"
-        case .familyEngagement:
-            return "Communication & transparency"
-        case .staffing:
-            return "Scheduling & workforce"
         case .preventiveMaintenance:
             return "Equipment & safety"
         case .analytics:
@@ -458,10 +444,6 @@ enum ModuleType: CaseIterable {
             return "wrench.and.screwdriver.fill"
         case .careQuality:
             return "heart.text.square.fill"
-        case .familyEngagement:
-            return "person.2.fill"
-        case .staffing:
-            return "person.3.fill"
         case .preventiveMaintenance:
             return "shield.fill"
         case .analytics:
@@ -481,10 +463,6 @@ enum ModuleType: CaseIterable {
             return .blue
         case .careQuality:
             return .green
-        case .familyEngagement:
-            return .purple
-        case .staffing:
-            return .orange
         case .preventiveMaintenance:
             return .red
         case .analytics:
@@ -502,20 +480,10 @@ enum ModuleType: CaseIterable {
     var view: some View {
         switch self {
         case .maintenance:
-            NavigationView {
-                MaintenanceDashboardView()
-            }
+            SimpleMaintenanceView()
         case .careQuality:
             NavigationView {
                 CareQualityDashboardView()
-            }
-        case .familyEngagement:
-            NavigationView {
-                FamilyEngagementDashboardView()
-            }
-        case .staffing:
-            NavigationView {
-                StaffingDashboardView()
             }
         case .preventiveMaintenance:
             NavigationView {

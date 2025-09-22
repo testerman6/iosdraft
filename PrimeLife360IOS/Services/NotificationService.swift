@@ -30,8 +30,8 @@ class NotificationService {
                 AppNotification(
                     title: "Maintenance Request Completed",
                     message: "HVAC repair in Room 205 has been completed successfully.",
-                    type: .maintenance,
-                    priority: .normal,
+                    type: AppNotificationType.maintenance,
+                    priority: NotificationPriority.normal,
                     actionRequired: false,
                     relatedEntityId: "REQ001",
                     relatedEntityType: "MaintenanceRequest"
@@ -39,8 +39,8 @@ class NotificationService {
                 AppNotification(
                     title: "New Incident Report",
                     message: "Minor fall incident reported in the dining hall. Immediate attention required.",
-                    type: .incident,
-                    priority: .high,
+                    type: AppNotificationType.incident,
+                    priority: NotificationPriority.high,
                     actionRequired: true,
                     relatedEntityId: "INC001",
                     relatedEntityType: "IncidentReport"
@@ -48,8 +48,8 @@ class NotificationService {
                 AppNotification(
                     title: "Care Plan Review Due",
                     message: "Mrs. Johnson's care plan review is scheduled for tomorrow at 2:00 PM.",
-                    type: .carePlan,
-                    priority: .normal,
+                    type: AppNotificationType.carePlan,
+                    priority: NotificationPriority.normal,
                     actionRequired: true,
                     relatedEntityId: "CP001",
                     relatedEntityType: "CarePlan"
@@ -57,8 +57,8 @@ class NotificationService {
                 AppNotification(
                     title: "Family Message Received",
                     message: "New message from Sarah Williams regarding her mother's medication.",
-                    type: .familyMessage,
-                    priority: .normal,
+                    type: AppNotificationType.familyMessage,
+                    priority: NotificationPriority.normal,
                     actionRequired: false,
                     relatedEntityId: "MSG001",
                     relatedEntityType: "FamilyMessage"
@@ -66,15 +66,15 @@ class NotificationService {
                 AppNotification(
                     title: "System Update Available",
                     message: "A new version of PrimeLife 360 is available for download.",
-                    type: .system,
-                    priority: .low,
+                    type: AppNotificationType.system,
+                    priority: NotificationPriority.low,
                     actionRequired: false
                 ),
                 AppNotification(
                     title: "Preventive Maintenance Due",
                     message: "Quarterly fire safety inspection is due next week.",
-                    type: .maintenance,
-                    priority: .normal,
+                    type: AppNotificationType.maintenance,
+                    priority: NotificationPriority.normal,
                     actionRequired: true,
                     relatedEntityId: "PM001",
                     relatedEntityType: "PreventiveMaintenance"
@@ -82,8 +82,8 @@ class NotificationService {
                 AppNotification(
                     title: "Staff Training Reminder",
                     message: "CPR certification renewal is due for 3 staff members.",
-                    type: .reminder,
-                    priority: .normal,
+                    type: AppNotificationType.reminder,
+                    priority: NotificationPriority.normal,
                     actionRequired: true,
                     relatedEntityId: "TRAIN001",
                     relatedEntityType: "Training"
@@ -91,8 +91,8 @@ class NotificationService {
                 AppNotification(
                     title: "Emergency Alert",
                     message: "Fire alarm test scheduled for today at 10:00 AM.",
-                    type: .alert,
-                    priority: .high,
+                    type: AppNotificationType.alert,
+                    priority: NotificationPriority.high,
                     actionRequired: false
                 )
             ]
@@ -193,8 +193,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Maintenance Completed",
             message: "Maintenance request for \(request.title) has been completed.",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "MaintenanceRequest"
@@ -208,8 +208,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Maintenance Request Updated",
             message: "Maintenance request for \(request.title) has been updated.",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "MaintenanceRequest"
@@ -223,8 +223,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "New Comment Added",
             message: "A new comment has been added to maintenance request: \(request.title)",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "MaintenanceRequest"
@@ -238,8 +238,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Urgent Maintenance Alert",
             message: "Urgent maintenance request created: \(request.title)",
-            type: .alert,
-            priority: .high,
+            type: AppNotificationType.alert,
+            priority: NotificationPriority.high,
             actionRequired: true,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "MaintenanceRequest"
@@ -253,8 +253,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "New Maintenance Request",
             message: "A new maintenance request has been created: \(request.title)",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "MaintenanceRequest"
@@ -270,8 +270,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Emergency Call Out Request",
             message: "New call out request: \(request.title) at \(request.careHome)",
-            type: .alert,
-            priority: request.priority == .emergency ? .high : .normal,
+            type: AppNotificationType.alert,
+            priority: request.priority == .emergency ? NotificationPriority.high : NotificationPriority.normal,
             actionRequired: true,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "CallOutRequest"
@@ -285,8 +285,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Call Out Assigned",
             message: "Call out request has been assigned to maintenance technician",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "CallOutRequest"
@@ -300,8 +300,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Call Out Status Updated",
             message: "Call out request status changed to: \(request.status.rawValue)",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "CallOutRequest"
@@ -315,8 +315,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Call Out Completed",
             message: "Call out request has been completed: \(request.title)",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "CallOutRequest"
@@ -330,8 +330,8 @@ class NotificationService {
         let notification = AppNotification(
             title: "Call Out Note Added",
             message: "New note added to call out request: \(request.title)",
-            type: .maintenance,
-            priority: .normal,
+            type: AppNotificationType.maintenance,
+            priority: NotificationPriority.normal,
             actionRequired: false,
             relatedEntityId: request.id.uuidString,
             relatedEntityType: "CallOutRequest"

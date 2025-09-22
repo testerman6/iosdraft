@@ -172,6 +172,19 @@ struct CWTankInspectionFormView: View {
                 action: submitForm
             )
         }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    hideKeyboard()
+                }
+                .fontWeight(.semibold)
+                .foregroundColor(Color("PrimaryGreen"))
+            }
+        }
+        .onTapGesture {
+            hideKeyboard()
+        }
     }
     
     private func submitForm() {

@@ -663,6 +663,7 @@ struct EditModernPicker<SelectionValue: Hashable, Content: View>: View {
             description: "The light fixture in the main lounge is not working properly.",
             location: "Main Lounge",
             roomNumber: "Lounge A",
+            careHome: "PrimeLife Care Home",
             category: .electrical,
             priority: .high,
             reportedBy: "John Smith"
